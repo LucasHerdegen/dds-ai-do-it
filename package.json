@@ -1,0 +1,22 @@
+{
+  "name": "tp-individual",
+  "version": "1.0.0",
+  "description": "Full stack TypeScript project with Express backend and React Native frontend",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run start --workspace=frontend",
+    "build:backend": "npm run build --workspace=backend",
+    "start:backend": "npm run start --workspace=backend",
+    "start:frontend": "npm run start --workspace=frontend",
+    "android:frontend": "npm run android --workspace=frontend",
+    "ios:frontend": "npm run ios --workspace=frontend",
+    "web:frontend": "npm run web --workspace=frontend",
+    "dev": "npm run dev:backend",
+    "build": "npm run build:backend"
+  },
+  "workspaces": [
+    "backend",
+    "frontend"
+  ]
+}
