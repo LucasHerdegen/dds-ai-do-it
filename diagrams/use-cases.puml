@@ -1,0 +1,53 @@
+@startuml use-cases
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Usuario" as U
+actor "Cliente" as C
+actor "Freelancer" as F
+
+C -up-|> U
+F -up-|> U
+
+rectangle "Plataforma de Gigs y Pedidos" {
+  usecase "Iniciar sesión" as UC_Login
+  
+  usecase "Visualizar pedidos propios" as UC_VisPedCli
+  usecase "Visualizar pedidos de mis Gigs" as UC_VisPedFree
+  
+  usecase "Buscar Gigs" as UC_BuscarGigs
+  usecase "Ordenar Gigs" as UC_OrdenarGigs
+  
+  usecase "Crear Gig" as UC_CrearGig
+  
+  usecase "Enviar mensaje" as UC_Mensaje
+  
+  usecase "Cancelar pedido" as UC_Cancelar
+  
+  usecase "Puntuar y comentar Gig" as UC_Puntuar
+  usecase "Visualizar comentarios" as UC_VisComentarios
+  
+  usecase "Realizar pedido" as UC_RealizarPedido
+  
+  usecase "Verificar estado del pedido" as UC_VerificarEstado
+}
+
+U --> UC_Login
+
+C --> UC_VisPedCli
+C --> UC_BuscarGigs
+C --> UC_Mensaje
+C --> UC_Cancelar
+C --> UC_Puntuar
+C --> UC_VisComentarios
+C --> UC_RealizarPedido
+
+F --> UC_VisPedFree
+F --> UC_CrearGig
+F --> UC_Mensaje
+
+UC_BuscarGigs <.. UC_OrdenarGigs : <<extend>>
+UC_Cancelar ..> UC_VerificarEstado : <<include>>
+UC_Puntuar ..> UC_VerificarEstado : <<include>>
+
+@enduml
