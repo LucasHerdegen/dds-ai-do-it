@@ -42,6 +42,12 @@
 		"skipLibCheck": true,
 		"ignoreDeprecations": "6.0"
 	},
+	"ts-node": {
+		"compilerOptions": {
+			"module": "CommonJS",
+			"verbatimModuleSyntax": false
+		}
+	},
 	"exclude": [
 		"jest.config.ts",
 		"src/__tests__/**/*"
