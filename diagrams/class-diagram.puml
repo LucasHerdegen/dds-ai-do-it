@@ -1,0 +1,100 @@
+@startuml class
+left to right direction
+
+class Pedido
+{
+	- cliente: Usuario
+	- gig: Gig
+	- paquete: Paquete
+	- total: double
+	- estado: EstadoPedido
+	- puntuacion: double
+	- mensajes: Mensaje[]
+	+ actualizarEstado(estadoPedido: EstadoPedido): void
+}
+
+Pedido --> Usuario
+Pedido --> Gig
+Pedido --> Paquete
+Pedido --> EstadoPedido
+Pedido -->"*" Mensaje
+
+class CambioEstadoPedido
+{
+	- pedido: Pedido
+	- estado: EstadoPedido
+	- quien: Usuario
+}
+
+CambioEstadoPedido --> Pedido
+CambioEstadoPedido --> EstadoPedido
+CambioEstadoPedido --> Usuario
+
+enum EstadoPedido
+{
+	PENDIENTE
+	CONFIRMADO
+	EN_REVISION
+	ENTREGADO
+	CANCELADO
+}
+
+class Usuario
+{
+	- nombre: string
+	- apellido: string
+	- favoritos: Gig[]
+}
+
+Usuario -->"*" Gig
+
+class Opinion
+{
+	- cliente: Usuario
+	- gig: Gig
+	- detalle: string
+	- puntuacion: double
+}
+
+Opinion --> Usuario
+Opinion --> Gig
+
+class Mensaje
+{
+	- usuario: Usuario
+	- mensaje: string
+	- enviado: Date
+}
+
+Mensaje --> Usuario
+
+class Gig
+{
+	- nombre: string
+	- descripcion: string
+	- categoria: Categoria
+	- paquetes: Paquete[]
+	- multimedia: string[]
+	- vendedor: Usuario
+	+ precioEstaEntre(inicio: int, fin: int): boolean
+}
+
+Gig --> Categoria
+Gig -->"*" Paquete
+Gig --> Usuario
+
+class Categoria
+{
+	- nombre: string
+	- descripcion: string
+}
+
+class Paquete
+{
+	- nombre: string
+	- descripcion: string 
+	- precio: double
+	- diasEntrega: int
+}
+
+@enduml
