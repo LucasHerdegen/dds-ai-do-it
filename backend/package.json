@@ -8,7 +8,7 @@
 		"dev": "ts-node-dev --respawn --esm src/index.ts",
 		"build": "tsc",
 		"start": "node dist/index.js",
-		"test": "echo \"Error: no test specified\" && exit 1"
+		"test": "echo \"No tests configured yet\""
 	},
 	"keywords": [],
 	"author": "",
@@ -19,7 +19,6 @@
 	"devDependencies": {
 		"@types/express": "^5.0.6",
 		"@types/node": "^25.9.3",
-		"dprint": "^0.54.0",
 		"ts-node-dev": "^2.0.0",
 		"typescript": "^6.0.3"
 	}
