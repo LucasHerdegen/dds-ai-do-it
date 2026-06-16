@@ -1,22 +1,15 @@
 import express from 'express';
-import type { Express, Request, Response } from 'express';
+import type { Express } from 'express';
+import { errorHandler } from './middlewares/ErrorHandler';
+import { routes } from './routes';
 
 const app: Express = express();
-const PORT = process.env.PORT || 3000;
+const configuration = { port: process.env.PORT || 3000, host: process.env.HOST || 'http://localhost' };
 
 app.use(express.json());
 
-app.get('/', (req: Request, res: Response) =>
-{
-	res.json({ message: 'Backend is running!' });
-});
+app.use('/', routes);
 
-app.get('/health', (req: Request, res: Response) =>
-{
-	res.json({ status: 'ok' });
-});
+app.use(errorHandler);
 
-app.listen(PORT, () =>
-{
-	console.log(`Server running on http://localhost:${PORT}`);
-});
+app.listen(configuration.port, () => console.log(`Server running on ${configuration.host}:${configuration.port}`));

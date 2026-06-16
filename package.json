@@ -13,7 +13,9 @@
     "ios:frontend": "npm run ios --workspace=frontend",
     "web:frontend": "npm run web --workspace=frontend",
     "dev": "npm run dev:backend",
-    "build": "npm run build:backend"
+    "build": "npm run build:backend",
+    "test:backend": "npm run test --workspace=backend",
+    "test": "npm run test:backend"
   },
   "workspaces": [
     "backend",
