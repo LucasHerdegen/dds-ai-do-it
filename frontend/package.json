@@ -10,6 +10,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
+    "dprint": "^0.54.0",
     "typescript": "~6.0.3"
   },
   "scripts": {

@@ -1,0 +1,29 @@
+{
+	"typescript": {
+		"useTabs": true,
+		"indentWidth": 4,
+		"lineWidth": 125,
+		"semiColons": "always",
+		"quoteStyle": "preferSingle",
+		"arrowFunction.useParentheses": "preferNone",
+		"trailingCommas": "never",
+		"bracePosition": "nextLine",
+		"useBraces": "maintain"
+	},
+	"json": {
+		"useTabs": true,
+		"indentWidth": 4
+	},
+	"includes": ["**/*.{ts,tsx,js,jsx,json}"],
+	"excludes": [
+		"**/node_modules",
+		"**/.next",
+		"**/dist",
+		"**/build",
+		"**/.vscode"
+	],
+	"plugins": [
+		"https://plugins.dprint.dev/typescript-0.93.0.wasm",
+		"https://plugins.dprint.dev/json-0.19.4.wasm"
+	]
+}
