@@ -39,6 +39,14 @@
 		"isolatedModules": true,
 		"noUncheckedSideEffectImports": true,
 		"moduleDetection": "force",
-		"skipLibCheck": true
-	}
+		"skipLibCheck": true,
+		"ignoreDeprecations": "6.0"
+	},
+	"exclude": [
+		"jest.config.ts",
+		"src/__tests__/**/*"
+	],
+	"include": [
+		"src/**/*"
+	]
 }

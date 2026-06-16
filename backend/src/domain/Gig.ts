@@ -1,9 +1,11 @@
+import { v4 as uuidv4 } from 'uuid';
 import { Categoria } from './Categoria';
 import { Paquete } from './Paquete';
 import { Usuario } from './Usuario';
 
 export class Gig
 {
+	private id: string;
 	private nombre: string;
 	private descripcion: string;
 	private categoria: Categoria;
@@ -17,9 +19,11 @@ export class Gig
 		categoria: Categoria,
 		paquetes: Paquete[],
 		multimedia: string[],
-		vendedor: Usuario
+		vendedor: Usuario,
+		id?: string
 	)
 	{
+		this.id = id ?? uuidv4();
 		this.nombre = nombre;
 		this.descripcion = descripcion;
 		this.categoria = categoria;
@@ -28,6 +32,7 @@ export class Gig
 		this.vendedor = vendedor;
 	}
 
+	public getId = (): string => this.id;
 	public getNombre = (): string => this.nombre;
 	public getDescripcion = (): string => this.descripcion;
 	public getCategoria = (): Categoria => this.categoria;

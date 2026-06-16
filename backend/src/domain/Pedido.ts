@@ -1,3 +1,4 @@
+import { v4 as uuidv4 } from 'uuid';
 import { ValidationError } from './errors/ValidationError';
 import { EstadoPedido } from './EstadoPedido';
 import { Gig } from './Gig';
@@ -7,6 +8,7 @@ import { Usuario } from './Usuario';
 
 export class Pedido
 {
+	private id: string;
 	private cliente: Usuario;
 	private gig: Gig;
 	private paquete: Paquete;
@@ -15,8 +17,9 @@ export class Pedido
 	private puntuacion: number;
 	private mensajes: Mensaje[];
 
-	constructor(cliente: Usuario, gig: Gig, paquete: Paquete)
+	constructor(cliente: Usuario, gig: Gig, paquete: Paquete, id?: string)
 	{
+		this.id = id ?? uuidv4();
 		this.cliente = cliente;
 		this.gig = gig;
 		this.paquete = paquete;
@@ -26,6 +29,7 @@ export class Pedido
 		this.mensajes = [];
 	}
 
+	public getId = (): string => this.id;
 	public getCliente = (): Usuario => this.cliente;
 	public getGig = (): Gig => this.gig;
 	public getPaquete = (): Paquete => this.paquete;
