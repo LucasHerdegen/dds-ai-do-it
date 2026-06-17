@@ -12,6 +12,7 @@ export class Gig
 	private paquetes: Paquete[];
 	private multimedia: string[];
 	private vendedor: Usuario;
+	private fechaPublicacion: Date;
 
 	constructor(
 		nombre: string,
@@ -20,6 +21,7 @@ export class Gig
 		paquetes: Paquete[],
 		multimedia: string[],
 		vendedor: Usuario,
+		fechaPublicacion?: Date,
 		id?: string
 	)
 	{
@@ -30,6 +32,7 @@ export class Gig
 		this.paquetes = paquetes;
 		this.multimedia = multimedia;
 		this.vendedor = vendedor;
+		this.fechaPublicacion = fechaPublicacion ?? new Date();
 	}
 
 	public getId = (): string => this.id;
@@ -39,6 +42,13 @@ export class Gig
 	public getPaquetes = (): Paquete[] => [...this.paquetes];
 	public getMultimedia = (): string[] => [...this.multimedia];
 	public getVendedor = (): Usuario => this.vendedor;
+	public getFechaPublicacion = (): Date => this.fechaPublicacion;
+
+	public getPrecioMinimo = (): number =>
+	{
+		if (this.paquetes.length === 0) return 0;
+		return Math.min(...this.paquetes.map(p => p.getPrecio()));
+	};
 
 	public precioEstaEntre = (inicio: number, fin: number): boolean =>
 		this.paquetes.some(paquete => paquete.getPrecio() >= inicio && paquete.getPrecio() <= fin);

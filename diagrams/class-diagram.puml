@@ -76,6 +76,7 @@ class Gig
 	- paquetes: Paquete[]
 	- multimedia: string[]
 	- vendedor: Usuario
+	- fechaPublicacion: Date
 	+ precioEstaEntre(inicio: int, fin: int): boolean
 }
 
