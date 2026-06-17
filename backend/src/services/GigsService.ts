@@ -13,10 +13,10 @@ import type { IGigsService } from './IGigsService';
 export class GigsService implements IGigsService
 {
 	constructor(
-		private gigsRepository: IGigsRepository,
-		private opinionesRepository: IOpinionesRepository,
-		private categoriasRepository: ICategoriasRepository,
-		private usuariosRepository: IUsuariosRepository
+		private readonly gigsRepository: IGigsRepository,
+		private readonly opinionesRepository: IOpinionesRepository,
+		private readonly categoriasRepository: ICategoriasRepository,
+		private readonly usuariosRepository: IUsuariosRepository
 	)
 	{}
 

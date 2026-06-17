@@ -4,7 +4,7 @@ import type { IGigsService } from '../services/IGigsService';
 
 export class GigsController
 {
-	constructor(private gigsService: IGigsService)
+	constructor(private readonly gigsService: IGigsService)
 	{}
 
 	public buscarGigs = async (req: Request, res: Response, next: NextFunction): Promise<void> =>

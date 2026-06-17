@@ -5,18 +5,18 @@ export class InMemoryPedidosRepository implements IPedidosRepository
 {
 	private pedidos: Pedido[] = [];
 
-	public guardar = (pedido: Pedido): void =>
+	public guardar = async (pedido: Pedido): Promise<void> =>
 	{
 		const index = this.pedidos.findIndex(p => p.getId() === pedido.getId());
 		if (index >= 0) this.pedidos[index] = pedido;
 		else this.pedidos.push(pedido);
 	};
 
-	public buscarPorId = (id: string): Pedido | null => this.pedidos.find(p => p.getId() === id) || null;
+	public buscarPorId = async (id: string): Promise<Pedido | null> => this.pedidos.find(p => p.getId() === id) || null;
 
-	public buscarPorCliente = (clienteId: string): Pedido[] =>
+	public buscarPorCliente = async (clienteId: string): Promise<Pedido[]> =>
 		this.pedidos.filter(p => p.getCliente().getId() === clienteId);
 
-	public buscarPorFreelancer = (freelancerId: string): Pedido[] =>
+	public buscarPorFreelancer = async (freelancerId: string): Promise<Pedido[]> =>
 		this.pedidos.filter(p => p.getGig().getVendedor().getId() === freelancerId);
 }
