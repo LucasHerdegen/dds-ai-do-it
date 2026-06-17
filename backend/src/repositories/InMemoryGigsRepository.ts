@@ -26,4 +26,26 @@ export class InMemoryGigsRepository implements IGigsRepository
 	{
 		this.gigs.push(gig);
 	}
+
+	public async buscarPorVendedor(vendedorId: string): Promise<Gig[]>
+	{
+		return this.gigs.filter(gig => gig.getVendedor().getId() === vendedorId);
+	}
+
+	public async guardar(gig: Gig): Promise<void>
+	{
+		this.gigs.push(gig);
+	}
+
+	public async actualizar(gig: Gig): Promise<void>
+	{
+		const index = this.gigs.findIndex(g => g.getId() === gig.getId());
+		if (index !== -1)
+			this.gigs[index] = gig;
+	}
+
+	public async eliminar(id: string): Promise<void>
+	{
+		this.gigs = this.gigs.filter(gig => gig.getId() !== id);
+	}
 }

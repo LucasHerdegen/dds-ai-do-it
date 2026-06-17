@@ -1,12 +1,9 @@
 import { PedidosController } from '../controllers/PedidosController';
 import { InMemoryPedidosRepository } from '../repositories/InMemoryPedidosRepository';
 import { PedidosService } from '../services/PedidosService';
-
-// Mock repositories (to be replaced with real ones later)
-const mockGigRepo = { buscarPorId: (id: string) => null };
-const mockPaqueteRepo = { buscarPorId: (id: string) => null };
-const mockUsuarioRepo = { buscarPorId: (id: string) => null };
+import { gigsRepository } from './GigsDependencies';
+import { usuariosRepository } from './UsuariosDependencies';
 
 export const pedidosRepository = new InMemoryPedidosRepository();
-export const pedidosService = new PedidosService(pedidosRepository, mockGigRepo, mockPaqueteRepo, mockUsuarioRepo);
+export const pedidosService = new PedidosService(pedidosRepository, gigsRepository, usuariosRepository);
 export const pedidosController = new PedidosController(pedidosService);

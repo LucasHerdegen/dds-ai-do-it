@@ -1,10 +1,10 @@
-import { jest, describe, it, expect, beforeEach } from '@jest/globals';
-import { UserAlreadyExistsError, InvalidCredentialsError } from '../../../src/domain/errors/AuthErrors';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { InvalidCredentialsError, UserAlreadyExistsError } from '../../../src/domain/errors/AuthErrors';
 import { Usuario } from '../../../src/domain/Usuario';
 import { InMemoryUsuariosRepository } from '../../../src/repositories/InMemoryUsuariosRepository';
 import { UsuariosService } from '../../../src/services/UsuariosService';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 
 describe('UsuariosService', () =>
 {

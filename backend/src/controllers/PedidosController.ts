@@ -1,38 +1,56 @@
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import type { IPedidosService } from '../services/IPedidosService';
 
 export class PedidosController
 {
-	constructor(private pedidosService: IPedidosService)
+	constructor(private readonly pedidosService: IPedidosService)
 	{}
 
-	public crearPedido = (req: Request, res: Response): void =>
+	public crearPedido = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
 	{
-		const usuarioId = (req as any).user.id;
-		const { gigId, paqueteId } = req.body;
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const { gigId, paqueteId } = req.body;
 
-		const pedido = this.pedidosService.crearPedido(usuarioId, gigId, paqueteId);
+			const pedido = await this.pedidosService.crearPedido(usuarioId, gigId, paqueteId);
 
-		res.status(201).json({ data: pedido });
+			res.status(201).json({ data: pedido });
+		} catch (error: any)
+		{
+			next(error);
+		}
 	};
 
-	public cancelarPedido = (req: Request, res: Response): void =>
+	public cancelarPedido = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
 	{
-		const usuarioId = (req as any).user.id;
-		const id = req.params.id as string;
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const id = req.params.id as string;
 
-		const pedido = this.pedidosService.cancelarPedido(id, usuarioId);
+			const pedido = await this.pedidosService.cancelarPedido(id, usuarioId);
 
-		res.status(200).json({ data: pedido, message: 'Pedido cancelado exitosamente' });
+			res.status(200).json({ data: pedido, message: 'Pedido cancelado exitosamente' });
+		} catch (error: any)
+		{
+			next(error);
+		}
 	};
 
-	public obtenerPedidos = (req: Request, res: Response): void =>
+	public obtenerPedidos = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
 	{
-		const usuarioId = (req as any).user.id;
-		const rol = (req as any).user.role === 'freelancer' ? 'freelancer' : 'cliente';
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const rol = (req as any).user.role === 'freelancer' ? 'freelancer' : 'cliente';
 
-		const pedidos = this.pedidosService.obtenerPedidosDeUsuario(usuarioId, rol);
+			const pedidos = await this.pedidosService.obtenerPedidosDeUsuario(usuarioId, rol);
 
-		res.status(200).json({ data: pedidos });
+			res.status(200).json({ data: pedidos });
+		} catch (error: any)
+		{
+			next(error);
+		}
 	};
 }

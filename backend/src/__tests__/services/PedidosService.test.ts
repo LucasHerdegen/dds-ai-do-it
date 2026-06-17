@@ -7,7 +7,9 @@ import { Gig } from '../../domain/Gig';
 import { Paquete } from '../../domain/Paquete';
 import { Pedido } from '../../domain/Pedido';
 import { Usuario } from '../../domain/Usuario';
+import type { IGigsRepository } from '../../repositories/IGigsRepository';
 import { InMemoryPedidosRepository } from '../../repositories/InMemoryPedidosRepository';
+import type { IUsuariosRepository } from '../../repositories/IUsuariosRepository';
 import { PedidosService } from '../../services/PedidosService';
 
 describe('PedidosService Unit Tests', () =>
@@ -15,10 +17,8 @@ describe('PedidosService Unit Tests', () =>
 	let pedidosService: PedidosService;
 	let pedidosRepo: InMemoryPedidosRepository;
 
-	// Mocks and test data
-	let mockGigRepo: any;
-	let mockPaqueteRepo: any;
-	let mockUsuarioRepo: any;
+	let mockGigRepo: jest.Mocked<IGigsRepository>;
+	let mockUsuarioRepo: jest.Mocked<IUsuariosRepository>;
 
 	let cliente: Usuario;
 	let freelancer: Usuario;
@@ -28,7 +28,6 @@ describe('PedidosService Unit Tests', () =>
 
 	beforeEach(() =>
 	{
-		// Arrange
 		pedidosRepo = new InMemoryPedidosRepository();
 
 		cliente = new Usuario('Cliente', 'Uno', 'cliente1@test.com', 'password123');
@@ -37,75 +36,81 @@ describe('PedidosService Unit Tests', () =>
 		paquete = new Paquete('Basico', 'Desc', 100, 5);
 		gig = new Gig('Gig Test', 'Desc', categoria, [paquete], [], freelancer);
 
-		mockGigRepo = { buscarPorId: jest.fn() };
-		mockPaqueteRepo = { buscarPorId: jest.fn() };
-		mockUsuarioRepo = { buscarPorId: jest.fn() };
+		mockGigRepo = {
+			buscarTodos: jest.fn(),
+			buscarPorCategoria: jest.fn(),
+			buscarPorId: jest.fn(),
+			buscarPorVendedor: jest.fn(),
+			guardar: jest.fn(),
+			actualizar: jest.fn(),
+			eliminar: jest.fn()
+		};
 
-		pedidosService = new PedidosService(pedidosRepo, mockGigRepo, mockPaqueteRepo, mockUsuarioRepo);
+		mockUsuarioRepo = {
+			guardar: jest.fn(),
+			buscarPorEmail: jest.fn(),
+			buscarPorId: jest.fn()
+		};
+
+		pedidosService = new PedidosService(pedidosRepo, mockGigRepo, mockUsuarioRepo);
 	});
 
-	it('debería crear un pedido exitosamente (Triple A)', () =>
+	it('debería crear un pedido exitosamente (Triple A)', async () =>
 	{
-		// Arrange
-		mockUsuarioRepo.buscarPorId.mockReturnValue(cliente);
-		mockGigRepo.buscarPorId.mockReturnValue(gig);
-		mockPaqueteRepo.buscarPorId.mockReturnValue(paquete);
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
 
-		// Act
-		const pedido = pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
-		// Assert
 		expect(pedido).toBeInstanceOf(Pedido);
 		expect(pedido.getCliente()).toBe(cliente);
 		expect(pedido.getTotal()).toBe(100);
 		expect(pedido.getEstado()).toBe(EstadoPedido.PENDIENTE);
 
-		const guardado = pedidosRepo.buscarPorId(pedido.getId());
+		const guardado = await pedidosRepo.buscarPorId(pedido.getId());
 		expect(guardado).toBe(pedido);
 	});
 
-	it('debería fallar al crear pedido si el cliente no existe', () =>
+	it('debería fallar al crear pedido si el cliente no existe', async () =>
 	{
-		// Arrange
-		mockUsuarioRepo.buscarPorId.mockReturnValue(null);
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(null);
 
-		// Act & Assert
-		expect(() =>
-		{
-			pedidosService.crearPedido('invalid-id', gig.getId(), paquete.getId());
-		}).toThrow(NotFoundError);
+		await expect(pedidosService.crearPedido('invalid-id', gig.getId(), paquete.getId()))
+			.rejects.toThrow(NotFoundError);
 	});
 
-	it('debería cancelar un pedido si el usuario es el cliente y no está entregado', () =>
+	it('debería fallar al crear pedido si el paquete no existe en el gig', async () =>
 	{
-		// Arrange
-		mockUsuarioRepo.buscarPorId.mockReturnValue(cliente);
-		mockGigRepo.buscarPorId.mockReturnValue(gig);
-		mockPaqueteRepo.buscarPorId.mockReturnValue(paquete);
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
 
-		const pedido = pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+		await expect(pedidosService.crearPedido(cliente.getId(), gig.getId(), 'invalid-paquete'))
+			.rejects.toThrow(NotFoundError);
+	});
 
-		// Act
-		const pedidoCancelado = pedidosService.cancelarPedido(pedido.getId(), cliente.getId());
+	it('debería cancelar un pedido si el usuario es el cliente y no está entregado', async () =>
+	{
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
 
-		// Assert
+		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+
+		const pedidoCancelado = await pedidosService.cancelarPedido(pedido.getId(), cliente.getId());
+
 		expect(pedidoCancelado.getEstado()).toBe(EstadoPedido.CANCELADO);
-		expect(pedidosRepo.buscarPorId(pedido.getId())?.getEstado()).toBe(EstadoPedido.CANCELADO);
+
+		const guardado = await pedidosRepo.buscarPorId(pedido.getId());
+		expect(guardado?.getEstado()).toBe(EstadoPedido.CANCELADO);
 	});
 
-	it('no debería permitir cancelar un pedido si no es el cliente', () =>
+	it('no debería permitir cancelar un pedido si no es el cliente', async () =>
 	{
-		// Arrange
-		mockUsuarioRepo.buscarPorId.mockReturnValue(cliente);
-		mockGigRepo.buscarPorId.mockReturnValue(gig);
-		mockPaqueteRepo.buscarPorId.mockReturnValue(paquete);
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
 
-		const pedido = pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
-		// Act & Assert
-		expect(() =>
-		{
-			pedidosService.cancelarPedido(pedido.getId(), freelancer.getId());
-		}).toThrow(ValidationError);
+		await expect(pedidosService.cancelarPedido(pedido.getId(), freelancer.getId()))
+			.rejects.toThrow(ValidationError);
 	});
 });
