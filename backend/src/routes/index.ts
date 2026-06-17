@@ -1,7 +1,7 @@
 import { Router } from 'express';
+import { gigsRoutes } from './GigsRoutes';
 import { pedidosRoutes } from './PedidosRoutes';
 import { systemRoutes } from './SystemRoutes';
-import { gigsRoutes } from './GigsRoutes';
 import { usuariosRoutes } from './UsuariosRoutes';
 
 const routes = Router();
@@ -12,4 +12,3 @@ routes.use('/pedidos', pedidosRoutes);
 routes.use('/gigs', gigsRoutes);
 
 export { routes };
-

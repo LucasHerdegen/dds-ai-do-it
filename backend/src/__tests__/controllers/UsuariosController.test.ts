@@ -1,8 +1,8 @@
-import { jest, describe, it, expect, beforeEach } from '@jest/globals';
-import type { Request, Response, NextFunction } from 'express';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import type { NextFunction, Request, Response } from 'express';
 import { UsuariosController } from '../../../src/controllers/UsuariosController';
+import { InvalidCredentialsError, UserAlreadyExistsError } from '../../../src/domain/errors/AuthErrors';
 import type { IUsuariosService } from '../../../src/services/IUsuariosService';
-import { UserAlreadyExistsError, InvalidCredentialsError } from '../../../src/domain/errors/AuthErrors';
 
 describe('UsuariosController', () =>
 {

@@ -33,3 +33,55 @@ export interface GigResponseDTO
 	puntajePromedio: number;
 	fechaPublicacion: string;
 }
+
+export const PaqueteCreateSchema = z.object({
+	nombre: z.string().min(1, 'El nombre del paquete es requerido'),
+	descripcion: z.string().min(1, 'La descripción del paquete es requerida'),
+	precio: z.number().min(0, 'El precio no puede ser negativo'),
+	diasEntrega: z.number().int().positive('Los días de entrega deben ser mayores a cero')
+});
+
+export const CrearGigBodySchema = z.object({
+	nombre: z.string().min(1, 'El nombre es requerido'),
+	descripcion: z.string().min(1, 'La descripción es requerida'),
+	categoriaId: z.uuid('ID de categoría inválido'),
+	paquetes: z.array(PaqueteCreateSchema).min(1, 'Debe haber al menos un paquete'),
+	multimedia: z.array(z.string().url('URL multimedia inválida')).min(1, 'Debe haber al menos un recurso multimedia'),
+	vendedorId: z.uuid('ID de vendedor inválido')
+});
+
+export const CrearGigSchema = z.object({
+	body: CrearGigBodySchema
+});
+
+export const ActualizarGigBodySchema = z.object({
+	nombre: z.string().min(1, 'El nombre es requerido').optional(),
+	descripcion: z.string().min(1, 'La descripción es requerida').optional(),
+	categoriaId: z.uuid('ID de categoría inválido').optional(),
+	paquetes: z.array(PaqueteCreateSchema).min(1, 'Debe haber al menos un paquete').optional(),
+	multimedia: z.array(z.string().url('URL multimedia inválida')).min(1, 'Debe haber al menos un recurso multimedia')
+		.optional()
+});
+
+export const ActualizarGigSchema = z.object({
+	body: ActualizarGigBodySchema,
+	params: z.object({
+		id: z.uuid('ID de gig inválido')
+	})
+});
+
+export const EliminarGigSchema = z.object({
+	params: z.object({
+		id: z.uuid('ID de gig inválido')
+	})
+});
+
+export const BuscarMisGigsSchema = z.object({
+	params: z.object({
+		vendedorId: z.uuid('ID de vendedor inválido')
+	})
+});
+
+export type PaqueteCreateDTO = z.infer<typeof PaqueteCreateSchema>;
+export type CrearGigBodyDTO = z.infer<typeof CrearGigBodySchema>;
+export type ActualizarGigBodyDTO = z.infer<typeof ActualizarGigBodySchema>;

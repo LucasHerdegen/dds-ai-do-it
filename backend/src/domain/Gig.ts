@@ -52,4 +52,19 @@ export class Gig
 
 	public precioEstaEntre = (inicio: number, fin: number): boolean =>
 		this.paquetes.some(paquete => paquete.getPrecio() >= inicio && paquete.getPrecio() <= fin);
+
+	public actualizarDetalles(datos: {
+		nombre?: string;
+		descripcion?: string;
+		categoria?: Categoria;
+		paquetes?: Paquete[];
+		multimedia?: string[];
+	}): void
+	{
+		if (datos.nombre) this.nombre = datos.nombre;
+		if (datos.descripcion) this.descripcion = datos.descripcion;
+		if (datos.categoria) this.categoria = datos.categoria;
+		if (datos.paquetes) this.paquetes = datos.paquetes;
+		if (datos.multimedia) this.multimedia = datos.multimedia;
+	}
 }

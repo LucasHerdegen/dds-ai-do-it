@@ -15,7 +15,7 @@ export class UsuariosService implements IUsuariosService
 		this.jwtSecret = process.env.JWT_SECRET || 'secret-key';
 	}
 
-	public registrarUsuario = async (dto: RegisterDTO): Promise<{ token: string }> =>
+	public registrarUsuario = async (dto: RegisterDTO): Promise<{ token: string; }> =>
 	{
 		const usuarioExistente = await this.usuariosRepository.buscarPorEmail(dto.email);
 		if (usuarioExistente) throw new UserAlreadyExistsError(dto.email);
@@ -30,7 +30,7 @@ export class UsuariosService implements IUsuariosService
 		return { token };
 	};
 
-	public loginUsuario = async (dto: LoginDTO): Promise<{ token: string }> =>
+	public loginUsuario = async (dto: LoginDTO): Promise<{ token: string; }> =>
 	{
 		const usuario = await this.usuariosRepository.buscarPorEmail(dto.email);
 		if (!usuario) throw new InvalidCredentialsError();

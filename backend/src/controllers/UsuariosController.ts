@@ -1,9 +1,10 @@
-import type { Request, Response, NextFunction } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import type { IUsuariosService } from '../services/IUsuariosService';
 
 export class UsuariosController
 {
-	constructor(private readonly usuariosService: IUsuariosService) {}
+	constructor(private readonly usuariosService: IUsuariosService)
+	{}
 
 	public register = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
 	{
