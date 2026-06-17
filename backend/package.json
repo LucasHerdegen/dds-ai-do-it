@@ -14,12 +14,14 @@
 	"author": "",
 	"license": "ISC",
 	"dependencies": {
+		"bcryptjs": "^3.0.3",
 		"express": "^5.2.1",
 		"jsonwebtoken": "^9.0.3",
 		"uuid": "^14.0.0",
 		"zod": "^4.4.3"
 	},
 	"devDependencies": {
+		"@types/bcryptjs": "^2.4.6",
 		"@types/express": "^5.0.6",
 		"@types/jest": "^30.0.0",
 		"@types/jsonwebtoken": "^9.0.10",

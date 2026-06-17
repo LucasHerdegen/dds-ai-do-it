@@ -43,6 +43,8 @@ class Usuario
 {
 	- nombre: string
 	- apellido: string
+	- email: string
+	- passwordHash: string
 	- favoritos: Gig[]
 }
 

@@ -34,7 +34,7 @@ describe('GigsService', () =>
 	{
 		// Arrange
 		const categoria = new Categoria('Test Cat', 'Desc');
-		const vendedor = new Usuario('Test', 'User');
+		const vendedor = new Usuario('Test', 'User', 'test@test.com', 'password123');
 		const gig1 = new Gig('Desarrollo Web', 'Hago paginas web', categoria, [], [], vendedor);
 		const gig2 = new Gig('Diseño Gráfico', 'Hago logos', categoria, [], [], vendedor);
 		
@@ -55,7 +55,7 @@ describe('GigsService', () =>
 	{
 		// Arrange
 		const categoria = new Categoria('Test Cat', 'Desc');
-		const vendedor = new Usuario('Test', 'User');
+		const vendedor = new Usuario('Test', 'User', 'test@test.com', 'password123');
 		const paqueteBarato = new Paquete('Básico', '1', 10, 1);
 		const paqueteCaro = new Paquete('Pro', '1', 100, 1);
 		
@@ -77,7 +77,7 @@ describe('GigsService', () =>
 	{
 		// Arrange
 		const categoria = new Categoria('Test Cat', 'Desc');
-		const vendedor = new Usuario('Test', 'User');
+		const vendedor = new Usuario('Test', 'User', 'test@test.com', 'password123');
 		
 		const gigMalo = new Gig('Gig Malo', 'Desc', categoria, [], [], vendedor);
 		const gigBueno = new Gig('Gig Bueno', 'Desc', categoria, [], [], vendedor);

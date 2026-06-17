@@ -31,8 +31,8 @@ describe('PedidosService Unit Tests', () =>
 		// Arrange
 		pedidosRepo = new InMemoryPedidosRepository();
 
-		cliente = new Usuario('Cliente', 'Uno');
-		freelancer = new Usuario('Freelancer', 'Dos');
+		cliente = new Usuario('Cliente', 'Uno', 'cliente1@test.com', 'password123');
+		freelancer = new Usuario('Freelancer', 'Dos', 'freelancer2@test.com', 'password123');
 		categoria = new Categoria('Dev', 'Desarrollo');
 		paquete = new Paquete('Basico', 'Desc', 100, 5);
 		gig = new Gig('Gig Test', 'Desc', categoria, [paquete], [], freelancer);
