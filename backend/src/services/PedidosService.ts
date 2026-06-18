@@ -3,6 +3,8 @@ import { ValidationError } from '../domain/errors/ValidationError';
 import { EstadoPedido } from '../domain/EstadoPedido';
 import { Opinion } from '../domain/Opinion';
 import { Pedido } from '../domain/Pedido';
+import type { PedidoResponseDTO } from '../dtos/PedidoDTOs';
+import { PedidoMapper } from '../mappers/PedidoMapper';
 import type { IGigsRepository } from '../repositories/IGigsRepository';
 import type { IOpinionesRepository } from '../repositories/IOpinionesRepository';
 import type { IPedidosRepository } from '../repositories/IPedidosRepository';
@@ -19,7 +21,7 @@ export class PedidosService implements IPedidosService
 	)
 	{}
 
-	public crearPedido = async (clienteId: string, gigId: string, paqueteId: string): Promise<Pedido> =>
+	public crearPedido = async (clienteId: string, gigId: string, paqueteId: string): Promise<PedidoResponseDTO> =>
 	{
 		const cliente = await this.usuariosRepository.buscarPorId(clienteId);
 		if (!cliente) throw new NotFoundError('Cliente no encontrado');
@@ -32,10 +34,10 @@ export class PedidosService implements IPedidosService
 
 		const pedido = new Pedido(cliente, gig, paquete);
 		await this.pedidosRepository.guardar(pedido);
-		return pedido;
+		return PedidoMapper.toDTO(pedido);
 	};
 
-	public cancelarPedido = async (pedidoId: string, usuarioId: string): Promise<Pedido> =>
+	public cancelarPedido = async (pedidoId: string, usuarioId: string): Promise<PedidoResponseDTO> =>
 	{
 		const pedido = await this.pedidosRepository.buscarPorId(pedidoId);
 		if (!pedido) throw new NotFoundError('Pedido no encontrado');
@@ -48,16 +50,22 @@ export class PedidosService implements IPedidosService
 		pedido.actualizarEstado(EstadoPedido.CANCELADO);
 		await this.pedidosRepository.guardar(pedido);
 
-		return pedido;
+		return PedidoMapper.toDTO(pedido);
 	};
 
-	public obtenerPedidosDeUsuario = async (usuarioId: string, rol: 'cliente' | 'freelancer'): Promise<Pedido[]> =>
+	public obtenerPedidosDeUsuario = async (
+		usuarioId: string,
+		rol: 'cliente' | 'freelancer'
+	): Promise<PedidoResponseDTO[]> =>
 	{
-		if (rol === 'cliente') return await this.pedidosRepository.buscarPorCliente(usuarioId);
-		return await this.pedidosRepository.buscarPorFreelancer(usuarioId);
+		const pedidos = rol === 'cliente'
+			? await this.pedidosRepository.buscarPorCliente(usuarioId)
+			: await this.pedidosRepository.buscarPorFreelancer(usuarioId);
+
+		return pedidos.map(PedidoMapper.toDTO);
 	};
 
-	public obtenerPedidosPorGig = async (gigId: string, usuarioId: string): Promise<Pedido[]> =>
+	public obtenerPedidosPorGig = async (gigId: string, usuarioId: string): Promise<PedidoResponseDTO[]> =>
 	{
 		const gig = await this.gigsRepository.buscarPorId(gigId);
 		if (!gig) throw new NotFoundError('Gig no encontrado');
@@ -67,7 +75,9 @@ export class PedidosService implements IPedidosService
 
 		const pedidosFreelancer = await this.pedidosRepository.buscarPorFreelancer(usuarioId);
 
-		return pedidosFreelancer.filter(p => p.getGig().getId() === gigId);
+		return pedidosFreelancer
+			.filter(p => p.getGig().getId() === gigId)
+			.map(PedidoMapper.toDTO);
 	};
 
 	public actualizarEstadoPedido = async (
@@ -75,7 +85,7 @@ export class PedidosService implements IPedidosService
 		usuarioId: string,
 		nuevoEstado: EstadoPedido,
 		rol: 'cliente' | 'freelancer'
-	): Promise<Pedido> =>
+	): Promise<PedidoResponseDTO> =>
 	{
 		const pedido = await this.pedidosRepository.buscarPorId(pedidoId);
 		if (!pedido) throw new NotFoundError('Pedido no encontrado');
@@ -103,7 +113,7 @@ export class PedidosService implements IPedidosService
 		pedido.actualizarEstado(nuevoEstado);
 		await this.pedidosRepository.guardar(pedido);
 
-		return pedido;
+		return PedidoMapper.toDTO(pedido);
 	};
 
 	public calificarPedido = async (
@@ -111,7 +121,7 @@ export class PedidosService implements IPedidosService
 		usuarioId: string,
 		puntuacion: number,
 		detalle: string
-	): Promise<Pedido> =>
+	): Promise<PedidoResponseDTO> =>
 	{
 		const pedido = await this.pedidosRepository.buscarPorId(pedidoId);
 		if (!pedido) throw new NotFoundError('Pedido no encontrado');
@@ -128,6 +138,6 @@ export class PedidosService implements IPedidosService
 		const opinion = new Opinion(pedido.getCliente(), pedido.getGig(), detalle, puntuacion);
 		await this.opinionesRepository.guardar(opinion);
 
-		return pedido;
+		return PedidoMapper.toDTO(pedido);
 	};
 }
