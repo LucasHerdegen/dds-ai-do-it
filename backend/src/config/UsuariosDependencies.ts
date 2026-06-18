@@ -1,7 +1,6 @@
 import { UsuariosController } from '../controllers/UsuariosController';
-import { InMemoryUsuariosRepository } from '../repositories/InMemoryUsuariosRepository';
 import { UsuariosService } from '../services/UsuariosService';
+import { gigsRepository, opinionesRepository, usuariosRepository } from './Repositories';
 
-export const usuariosRepository = new InMemoryUsuariosRepository();
-export const usuariosService = new UsuariosService(usuariosRepository);
+export const usuariosService = new UsuariosService(usuariosRepository, gigsRepository, opinionesRepository);
 export const usuariosController = new UsuariosController(usuariosService);

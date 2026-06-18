@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { CambioEstadoPedido } from '../../domain/CambioEstadoPedido';
 import { Categoria } from '../../domain/Categoria';
 import { NotFoundError } from '../../domain/errors/NotFoundError';
 import { ValidationError } from '../../domain/errors/ValidationError';
@@ -7,6 +8,7 @@ import { Gig } from '../../domain/Gig';
 import { Paquete } from '../../domain/Paquete';
 import { Pedido } from '../../domain/Pedido';
 import { Usuario } from '../../domain/Usuario';
+import type { ICambiosEstadoRepository } from '../../repositories/ICambiosEstadoRepository';
 import type { IGigsRepository } from '../../repositories/IGigsRepository';
 import { InMemoryPedidosRepository } from '../../repositories/InMemoryPedidosRepository';
 import type { IOpinionesRepository } from '../../repositories/IOpinionesRepository';
@@ -21,6 +23,7 @@ describe('PedidosService Unit Tests', () =>
 	let mockGigRepo: jest.Mocked<IGigsRepository>;
 	let mockUsuarioRepo: jest.Mocked<IUsuariosRepository>;
 	let mockOpinionesRepo: jest.Mocked<IOpinionesRepository>;
+	let mockCambiosEstadoRepo: jest.Mocked<ICambiosEstadoRepository>;
 
 	let cliente: Usuario;
 	let freelancer: Usuario;
@@ -59,7 +62,18 @@ describe('PedidosService Unit Tests', () =>
 			buscarPorGig: jest.fn()
 		};
 
-		pedidosService = new PedidosService(pedidosRepo, mockGigRepo, mockUsuarioRepo, mockOpinionesRepo);
+		mockCambiosEstadoRepo = {
+			guardar: jest.fn(),
+			buscarPorPedido: jest.fn()
+		};
+
+		pedidosService = new PedidosService(
+			pedidosRepo,
+			mockGigRepo,
+			mockUsuarioRepo,
+			mockOpinionesRepo,
+			mockCambiosEstadoRepo
+		);
 	});
 
 	it('debería crear un pedido exitosamente (Triple A)', async () =>
@@ -186,8 +200,8 @@ describe('PedidosService Unit Tests', () =>
 		mockGigRepo.buscarPorId.mockResolvedValue(gig);
 		const pedidosDelGig = await pedidosService.obtenerPedidosPorGig(gig.getId(), freelancer.getId());
 
-		expect(pedidosDelGig.length).toBe(1);
-		expect(pedidosDelGig[0].id).toBe(pedido1.id);
+		expect(pedidosDelGig.data.length).toBe(1);
+		expect(pedidosDelGig.data[0].id).toBe(pedido1.id);
 	});
 
 	it('debería permitir calificar un pedido en estado ENTREGADO', async () =>
@@ -206,5 +220,25 @@ describe('PedidosService Unit Tests', () =>
 
 		expect(calificado.puntuacion).toBe(5);
 		expect(mockOpinionesRepo.guardar).toHaveBeenCalled();
+	});
+
+	it('debería devolver el historial de estados de un pedido', async () =>
+	{
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
+
+		const pedidoDTO = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+		const pedidoDominio = await pedidosRepo.buscarPorId(pedidoDTO.id);
+
+		const cambio1 = new CambioEstadoPedido(pedidoDominio as any, EstadoPedido.PENDIENTE, cliente);
+		const cambio2 = new CambioEstadoPedido(pedidoDominio as any, EstadoPedido.CONFIRMADO, freelancer);
+
+		mockCambiosEstadoRepo.buscarPorPedido.mockResolvedValue([cambio1, cambio2]);
+
+		const historial = await pedidosService.obtenerHistorialPedido(pedidoDTO.id, cliente.getId());
+
+		expect(historial.data.length).toBe(2);
+		expect(historial.data[0].estado).toBe(EstadoPedido.PENDIENTE);
+		expect(historial.data[1].estado).toBe(EstadoPedido.CONFIRMADO);
 	});
 });

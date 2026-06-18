@@ -8,7 +8,7 @@ import type {
 	GigResponseDTO,
 	OpinionResponseDTO
 } from '../dtos/GigDTOs';
-import type { PaginatedResponse } from '../dtos/PaginatedResponse';
+import { paginateArray, type PaginatedResponse } from '../dtos/CommonDTOs';
 import { GigMapper } from '../mappers/GigMapper';
 import type { ICategoriasRepository } from '../repositories/ICategoriasRepository';
 import type { IGigsRepository } from '../repositories/IGigsRepository';
@@ -67,20 +67,7 @@ export class GigsService implements IGigsService
 			});
 		}
 
-		const _page = page || 1;
-		const _limit = limit || 10;
-		const startIndex = (_page - 1) * _limit;
-		const endIndex = _page * _limit;
-
-		const paginatedData = gigsDTOs.slice(startIndex, endIndex);
-
-		return {
-			data: paginatedData,
-			total: gigsDTOs.length,
-			page: _page,
-			limit: _limit,
-			totalPages: Math.ceil(gigsDTOs.length / _limit)
-		};
+		return paginateArray(gigsDTOs, page || 1, limit || 10);
 	};
 
 	public buscarPorVendedor = async (vendedorId: string): Promise<GigResponseDTO[]> =>
@@ -92,14 +79,18 @@ export class GigsService implements IGigsService
 		return Promise.all(gigs.map(gig => this.mapToDTO(gig)));
 	};
 
-	public obtenerOpinionesDeGig = async (gigId: string): Promise<OpinionResponseDTO[]> =>
+	public obtenerOpinionesDeGig = async (
+		gigId: string,
+		page: number = 1,
+		limit: number = 10
+	): Promise<PaginatedResponse<OpinionResponseDTO>> =>
 	{
 		const gig = await this.gigsRepository.buscarPorId(gigId);
 		if (!gig) throw new NotFoundError('Gig no encontrado');
 
 		const opiniones = await this.opinionesRepository.buscarPorGig(gigId);
 
-		return opiniones.map(opinion => ({
+		const opinionesDTO = opiniones.map(opinion => ({
 			cliente: {
 				id: opinion.getCliente().getId(),
 				nombre: `${opinion.getCliente().getNombre()} ${opinion.getCliente().getApellido()}`.trim()
@@ -107,6 +98,8 @@ export class GigsService implements IGigsService
 			detalle: opinion.getDetalle(),
 			puntuacion: opinion.getPuntuacion()
 		}));
+
+		return paginateArray(opinionesDTO, page, limit);
 	};
 
 	public crearGig = async (data: CrearGigBodyDTO): Promise<GigResponseDTO> =>

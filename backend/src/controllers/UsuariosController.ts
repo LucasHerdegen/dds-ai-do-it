@@ -29,4 +29,46 @@ export class UsuariosController
 			next(error);
 		}
 	};
+
+	public agregarFavorito = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+	{
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const gigId = req.params.gigId as string;
+			await this.usuariosService.agregarFavorito(usuarioId, gigId);
+			res.status(201).send();
+		} catch (error: any)
+		{
+			next(error);
+		}
+	};
+
+	public removerFavorito = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+	{
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const gigId = req.params.gigId as string;
+			await this.usuariosService.removerFavorito(usuarioId, gigId);
+			res.status(204).send();
+		} catch (error: any)
+		{
+			next(error);
+		}
+	};
+
+	public obtenerFavoritos = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+	{
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const { page, limit } = req.query as any;
+			const favoritos = await this.usuariosService.obtenerFavoritos(usuarioId, Number(page), Number(limit));
+			res.status(200).json(favoritos);
+		} catch (error: any)
+		{
+			next(error);
+		}
+	};
 }

@@ -5,7 +5,9 @@ import {
 	CalificarPedidoSchema,
 	CancelarPedidoSchema,
 	CrearPedidoSchema,
-	ObtenerPedidosPorGigSchema
+	ObtenerHistorialPedidoSchema,
+	ObtenerPedidosPorGigSchema,
+	ObtenerPedidosSchema
 } from '../dtos/PedidoDTOs';
 import { authMiddleware } from '../middlewares/AuthMiddleware';
 import { validateSchema } from '../middlewares/ValidationMiddleware';
@@ -14,7 +16,7 @@ const pedidosRoutes = Router();
 
 pedidosRoutes.use(authMiddleware);
 
-pedidosRoutes.get('/', pedidosController.obtenerPedidos);
+pedidosRoutes.get('/', validateSchema(ObtenerPedidosSchema), pedidosController.obtenerPedidos);
 
 pedidosRoutes.get(
 	'/gig/:gigId',
@@ -44,6 +46,12 @@ pedidosRoutes.post(
 	'/:id/calificar',
 	validateSchema(CalificarPedidoSchema),
 	pedidosController.calificarPedido
+);
+
+pedidosRoutes.get(
+	'/:id/historial',
+	validateSchema(ObtenerHistorialPedidoSchema),
+	pedidosController.obtenerHistorialPedido
 );
 
 export { pedidosRoutes };

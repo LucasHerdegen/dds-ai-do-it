@@ -16,7 +16,7 @@ export class GigMapper
 			precioDesde: gig.getPrecioMinimo(),
 			multimedia: gig.getMultimedia(),
 			vendedor: {
-				id: gig.getVendedor().getId(), // Usuario debe tener id, asumimos por ahora, validemos en Usuario.ts. TODO: check this
+				id: gig.getVendedor().getId(),
 				nombre: gig.getVendedor().getNombre() + ' ' + gig.getVendedor().getApellido()
 			},
 			puntajePromedio,

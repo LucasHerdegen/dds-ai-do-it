@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { InvalidCredentialsError, UserAlreadyExistsError } from '../../../src/domain/errors/AuthErrors';
+import { Gig } from '../../../src/domain/Gig';
 import { Usuario } from '../../../src/domain/Usuario';
 import { InMemoryUsuariosRepository } from '../../../src/repositories/InMemoryUsuariosRepository';
 import { UsuariosService } from '../../../src/services/UsuariosService';
@@ -9,12 +10,16 @@ import { UsuariosService } from '../../../src/services/UsuariosService';
 describe('UsuariosService', () =>
 {
 	let usuariosRepository: InMemoryUsuariosRepository;
+	let gigsRepository: any;
+	let opinionesRepository: any;
 	let usuariosService: UsuariosService;
 
 	beforeEach(() =>
 	{
 		usuariosRepository = new InMemoryUsuariosRepository();
-		usuariosService = new UsuariosService(usuariosRepository);
+		gigsRepository = { buscarPorId: jest.fn() };
+		opinionesRepository = { buscarPorGig: jest.fn() };
+		usuariosService = new UsuariosService(usuariosRepository, gigsRepository, opinionesRepository);
 		jest.restoreAllMocks();
 	});
 
@@ -113,6 +118,43 @@ describe('UsuariosService', () =>
 
 			// Act & Assert
 			await expect(usuariosService.loginUsuario(dto)).rejects.toThrow(InvalidCredentialsError);
+		});
+	});
+
+	describe('favoritos', () =>
+	{
+		it('deberia agregar un favorito exitosamente', async () =>
+		{
+			const usuario = new Usuario('Test', 'User', 'test@test.com', 'hashedPassword');
+			await usuariosRepository.guardar(usuario);
+
+			const freelancer = new Usuario('Free', 'Lancer', 'free@test.com', 'hashed');
+			const categoria = { getId: () => 'cat1', getNombre: () => 'Cat 1' } as any;
+			const gig = { getId: () => 'gig1', getVendedor: () => freelancer, getCategoria: () => categoria } as unknown as Gig;
+			gigsRepository.buscarPorId = jest.fn<any>().mockResolvedValue(gig) as any;
+
+			await usuariosService.agregarFavorito(usuario.getId(), 'gig1');
+
+			const guardado = await usuariosRepository.buscarPorId(usuario.getId());
+			expect(guardado!.getFavoritos()).toContain(gig);
+		});
+
+		it('deberia remover un favorito exitosamente', async () =>
+		{
+			const usuario = new Usuario('Test', 'User', 'test@test.com', 'hashedPassword');
+			const freelancer = new Usuario('Free', 'Lancer', 'free@test.com', 'hashed');
+			const categoria = { getId: () => 'cat1', getNombre: () => 'Cat 1' } as any;
+			const gig = { getId: () => 'gig1', getVendedor: () => freelancer, getCategoria: () => categoria } as unknown as Gig;
+
+			usuario.agregarFavorito(gig);
+			await usuariosRepository.guardar(usuario);
+
+			gigsRepository.buscarPorId = jest.fn<any>().mockResolvedValue(gig) as any;
+
+			await usuariosService.removerFavorito(usuario.getId(), 'gig1');
+
+			const guardado = await usuariosRepository.buscarPorId(usuario.getId());
+			expect(guardado!.getFavoritos()).not.toContain(gig);
 		});
 	});
 });
