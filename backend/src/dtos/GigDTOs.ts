@@ -85,7 +85,11 @@ export const BuscarMisGigsSchema = z.object({
 export const ObtenerOpinionesGigSchema = z.object({
 	params: z.object({
 		id: z.uuid('ID de gig inválido')
-	})
+	}),
+	query: z.object({
+		page: z.coerce.number().int().min(1).optional().default(1),
+		limit: z.coerce.number().int().min(1).max(100).optional().default(10)
+	}).optional().default({ page: 1, limit: 10 })
 });
 
 export interface OpinionResponseDTO

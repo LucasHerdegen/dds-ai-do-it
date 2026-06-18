@@ -1,10 +1,15 @@
+import { CambioEstadoPedido } from '../domain/CambioEstadoPedido';
 import { NotFoundError } from '../domain/errors/NotFoundError';
 import { ValidationError } from '../domain/errors/ValidationError';
 import { EstadoPedido } from '../domain/EstadoPedido';
 import { Opinion } from '../domain/Opinion';
 import { Pedido } from '../domain/Pedido';
+import type { CambioEstadoResponseDTO } from '../dtos/CambioEstadoDTOs';
+import { paginateArray, type PaginatedResponse } from '../dtos/CommonDTOs';
 import type { PedidoResponseDTO } from '../dtos/PedidoDTOs';
+import { CambioEstadoMapper } from '../mappers/CambioEstadoMapper';
 import { PedidoMapper } from '../mappers/PedidoMapper';
+import type { ICambiosEstadoRepository } from '../repositories/ICambiosEstadoRepository';
 import type { IGigsRepository } from '../repositories/IGigsRepository';
 import type { IOpinionesRepository } from '../repositories/IOpinionesRepository';
 import type { IPedidosRepository } from '../repositories/IPedidosRepository';
@@ -17,7 +22,8 @@ export class PedidosService implements IPedidosService
 		private readonly pedidosRepository: IPedidosRepository,
 		private readonly gigsRepository: IGigsRepository,
 		private readonly usuariosRepository: IUsuariosRepository,
-		private readonly opinionesRepository: IOpinionesRepository
+		private readonly opinionesRepository: IOpinionesRepository,
+		private readonly cambiosEstadoRepository: ICambiosEstadoRepository
 	)
 	{}
 
@@ -34,6 +40,10 @@ export class PedidosService implements IPedidosService
 
 		const pedido = new Pedido(cliente, gig, paquete);
 		await this.pedidosRepository.guardar(pedido);
+
+		const cambio = new CambioEstadoPedido(pedido, EstadoPedido.PENDIENTE, cliente);
+		await this.cambiosEstadoRepository.guardar(cambio);
+
 		return PedidoMapper.toDTO(pedido);
 	};
 
@@ -47,25 +57,39 @@ export class PedidosService implements IPedidosService
 
 		if (!esCliente && !esFreelancer) throw new ValidationError('No tienes permisos para cancelar este pedido');
 
+		const usuario = await this.usuariosRepository.buscarPorId(usuarioId);
+		if (!usuario) throw new NotFoundError('Usuario no encontrado');
+
 		pedido.actualizarEstado(EstadoPedido.CANCELADO);
 		await this.pedidosRepository.guardar(pedido);
+
+		const cambio = new CambioEstadoPedido(pedido, EstadoPedido.CANCELADO, usuario);
+		await this.cambiosEstadoRepository.guardar(cambio);
 
 		return PedidoMapper.toDTO(pedido);
 	};
 
 	public obtenerPedidosDeUsuario = async (
 		usuarioId: string,
-		rol: 'cliente' | 'freelancer'
-	): Promise<PedidoResponseDTO[]> =>
+		rol: 'cliente' | 'freelancer',
+		page: number = 1,
+		limit: number = 10
+	): Promise<PaginatedResponse<PedidoResponseDTO>> =>
 	{
 		const pedidos = rol === 'cliente'
 			? await this.pedidosRepository.buscarPorCliente(usuarioId)
 			: await this.pedidosRepository.buscarPorFreelancer(usuarioId);
 
-		return pedidos.map(PedidoMapper.toDTO);
+		const pedidosDTO = pedidos.map(PedidoMapper.toDTO);
+		return paginateArray(pedidosDTO, page, limit);
 	};
 
-	public obtenerPedidosPorGig = async (gigId: string, usuarioId: string): Promise<PedidoResponseDTO[]> =>
+	public obtenerPedidosPorGig = async (
+		gigId: string,
+		usuarioId: string,
+		page: number = 1,
+		limit: number = 10
+	): Promise<PaginatedResponse<PedidoResponseDTO>> =>
 	{
 		const gig = await this.gigsRepository.buscarPorId(gigId);
 		if (!gig) throw new NotFoundError('Gig no encontrado');
@@ -75,9 +99,11 @@ export class PedidosService implements IPedidosService
 
 		const pedidosFreelancer = await this.pedidosRepository.buscarPorFreelancer(usuarioId);
 
-		return pedidosFreelancer
+		const pedidosDTO = pedidosFreelancer
 			.filter(p => p.getGig().getId() === gigId)
 			.map(PedidoMapper.toDTO);
+			
+		return paginateArray(pedidosDTO, page, limit);
 	};
 
 	public actualizarEstadoPedido = async (
@@ -110,8 +136,14 @@ export class PedidosService implements IPedidosService
 				throw new ValidationError('El cliente solo puede transicionar a ENTREGADO o CANCELADO');
 		}
 
+		const usuario = await this.usuariosRepository.buscarPorId(usuarioId);
+		if (!usuario) throw new NotFoundError('Usuario no encontrado');
+
 		pedido.actualizarEstado(nuevoEstado);
 		await this.pedidosRepository.guardar(pedido);
+
+		const cambio = new CambioEstadoPedido(pedido, nuevoEstado, usuario);
+		await this.cambiosEstadoRepository.guardar(cambio);
 
 		return PedidoMapper.toDTO(pedido);
 	};
@@ -139,5 +171,27 @@ export class PedidosService implements IPedidosService
 		await this.opinionesRepository.guardar(opinion);
 
 		return PedidoMapper.toDTO(pedido);
+	};
+
+	public obtenerHistorialPedido = async (
+		pedidoId: string,
+		usuarioId: string,
+		page: number = 1,
+		limit: number = 10
+	): Promise<PaginatedResponse<CambioEstadoResponseDTO>> =>
+	{
+		const pedido = await this.pedidosRepository.buscarPorId(pedidoId);
+		if (!pedido) throw new NotFoundError('Pedido no encontrado');
+
+		const esCliente = pedido.getCliente().getId() === usuarioId;
+		const esFreelancer = pedido.getGig().getVendedor().getId() === usuarioId;
+
+		if (!esCliente && !esFreelancer)
+			throw new ValidationError('No tienes permisos para ver el historial de este pedido');
+
+		const cambios = await this.cambiosEstadoRepository.buscarPorPedido(pedidoId);
+		const cambiosDTO = cambios.map(CambioEstadoMapper.toDTO);
+		
+		return paginateArray(cambiosDTO, page, limit);
 	};
 }

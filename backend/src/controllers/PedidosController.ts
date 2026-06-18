@@ -44,10 +44,16 @@ export class PedidosController
 		{
 			const usuarioId = (req as any).user.id;
 			const rol = (req as any).user.role === 'freelancer' ? 'freelancer' : 'cliente';
+			const { page, limit } = req.query as any;
 
-			const pedidos = await this.pedidosService.obtenerPedidosDeUsuario(usuarioId, rol);
+			const pedidos = await this.pedidosService.obtenerPedidosDeUsuario(
+				usuarioId,
+				rol,
+				Number(page),
+				Number(limit)
+			);
 
-			res.status(200).json({ data: pedidos });
+			res.status(200).json(pedidos);
 		} catch (error: any)
 		{
 			next(error);
@@ -78,10 +84,11 @@ export class PedidosController
 		{
 			const usuarioId = (req as any).user.id;
 			const gigId = req.params.gigId as string;
+			const { page, limit } = req.query as any;
 
-			const pedidos = await this.pedidosService.obtenerPedidosPorGig(gigId, usuarioId);
+			const pedidos = await this.pedidosService.obtenerPedidosPorGig(gigId, usuarioId, Number(page), Number(limit));
 
-			res.status(200).json({ data: pedidos });
+			res.status(200).json(pedidos);
 		} catch (error: any)
 		{
 			next(error);
@@ -99,6 +106,23 @@ export class PedidosController
 			const pedido = await this.pedidosService.calificarPedido(id, usuarioId, puntuacion, detalle);
 
 			res.status(200).json({ data: pedido, message: 'Pedido calificado exitosamente' });
+		} catch (error: any)
+		{
+			next(error);
+		}
+	};
+
+	public obtenerHistorialPedido = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+	{
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const id = req.params.id as string;
+			const { page, limit } = req.query as any;
+
+			const historial = await this.pedidosService.obtenerHistorialPedido(id, usuarioId, Number(page), Number(limit));
+
+			res.status(200).json(historial);
 		} catch (error: any)
 		{
 			next(error);

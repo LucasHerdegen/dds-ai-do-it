@@ -78,8 +78,9 @@ export class GigsController
 		try
 		{
 			const gigId = req.params.id as string;
-			const result = await this.gigsService.obtenerOpinionesDeGig(gigId);
-			res.status(200).json({ data: result });
+			const { page, limit } = req.query as any;
+			const result = await this.gigsService.obtenerOpinionesDeGig(gigId, Number(page), Number(limit));
+			res.status(200).json(result);
 		} catch (error: any)
 		{
 			next(error);

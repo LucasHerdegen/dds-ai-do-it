@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { EstadoPedido } from '../domain/EstadoPedido';
+import { PaginationQuerySchema } from './CommonDTOs';
 
 export const CrearPedidoSchema = z.object({
 	body: z.object({
@@ -12,6 +13,13 @@ export const CancelarPedidoSchema = z.object({
 	params: z.object({
 		id: z.uuid({ message: 'El id del pedido debe ser un UUID válido' })
 	})
+});
+
+export const ObtenerHistorialPedidoSchema = z.object({
+	params: z.object({
+		id: z.uuid({ message: 'El id del pedido debe ser un UUID válido' })
+	}),
+	query: PaginationQuerySchema.shape.query.optional().default({ page: 1, limit: 10 })
 });
 
 export const ActualizarEstadoPedidoSchema = z.object({
@@ -28,7 +36,12 @@ export const ActualizarEstadoPedidoSchema = z.object({
 export const ObtenerPedidosPorGigSchema = z.object({
 	params: z.object({
 		gigId: z.uuid({ message: 'El id del gig debe ser un UUID válido' })
-	})
+	}),
+	query: PaginationQuerySchema.shape.query.optional().default({ page: 1, limit: 10 })
+});
+
+export const ObtenerPedidosSchema = z.object({
+	query: PaginationQuerySchema.shape.query.optional().default({ page: 1, limit: 10 })
 });
 
 export const CalificarPedidoSchema = z.object({

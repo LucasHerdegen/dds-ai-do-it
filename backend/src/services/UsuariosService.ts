@@ -1,8 +1,14 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { InvalidCredentialsError, UserAlreadyExistsError } from '../domain/errors/AuthErrors';
+import { NotFoundError } from '../domain/errors/NotFoundError';
 import { Usuario } from '../domain/Usuario';
 import type { LoginDTO, RegisterDTO } from '../dtos/AuthDTOs';
+import { paginateArray, type PaginatedResponse } from '../dtos/CommonDTOs';
+import type { GigResponseDTO } from '../dtos/GigDTOs';
+import { GigMapper } from '../mappers/GigMapper';
+import type { IGigsRepository } from '../repositories/IGigsRepository';
+import type { IOpinionesRepository } from '../repositories/IOpinionesRepository';
 import type { IUsuariosRepository } from '../repositories/IUsuariosRepository';
 import type { IUsuariosService } from './IUsuariosService';
 
@@ -10,7 +16,11 @@ export class UsuariosService implements IUsuariosService
 {
 	private readonly jwtSecret: string;
 
-	constructor(private readonly usuariosRepository: IUsuariosRepository)
+	constructor(
+		private readonly usuariosRepository: IUsuariosRepository,
+		private readonly gigsRepository: IGigsRepository,
+		private readonly opinionesRepository: IOpinionesRepository
+	)
 	{
 		this.jwtSecret = process.env.JWT_SECRET || 'secret-key';
 	}
@@ -40,6 +50,53 @@ export class UsuariosService implements IUsuariosService
 
 		const token = this.generarToken(usuario);
 		return { token };
+	};
+
+	public agregarFavorito = async (usuarioId: string, gigId: string): Promise<void> =>
+	{
+		const usuario = await this.usuariosRepository.buscarPorId(usuarioId);
+		if (!usuario) throw new NotFoundError('Usuario');
+
+		const gig = await this.gigsRepository.buscarPorId(gigId);
+		if (!gig) throw new NotFoundError('Gig');
+
+		usuario.agregarFavorito(gig);
+		await this.usuariosRepository.guardar(usuario);
+	};
+
+	public removerFavorito = async (usuarioId: string, gigId: string): Promise<void> =>
+	{
+		const usuario = await this.usuariosRepository.buscarPorId(usuarioId);
+		if (!usuario) throw new NotFoundError('Usuario');
+
+		const gig = await this.gigsRepository.buscarPorId(gigId);
+		if (!gig) throw new NotFoundError('Gig');
+
+		usuario.removerFavorito(gig);
+		await this.usuariosRepository.guardar(usuario);
+	};
+
+	public obtenerFavoritos = async (
+		usuarioId: string,
+		page: number = 1,
+		limit: number = 10
+	): Promise<PaginatedResponse<GigResponseDTO>> =>
+	{
+		const usuario = await this.usuariosRepository.buscarPorId(usuarioId);
+		if (!usuario) throw new NotFoundError('Usuario');
+
+		const favoritos = usuario.getFavoritos();
+
+		const response = await Promise.all(favoritos.map(async gig =>
+		{
+			const opiniones = await this.opinionesRepository.buscarPorGig(gig.getId());
+			const puntajePromedio = opiniones.length > 0
+				? opiniones.reduce((acc, op) => acc + op.getPuntuacion(), 0) / opiniones.length
+				: 0;
+			return GigMapper.toDTO(gig, puntajePromedio);
+		}));
+
+		return paginateArray(response, page, limit);
 	};
 
 	private generarToken(usuario: Usuario): string

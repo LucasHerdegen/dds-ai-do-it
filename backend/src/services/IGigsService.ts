@@ -11,7 +11,7 @@ export interface IGigsService
 {
 	buscarGigs(queryDTO: BuscarGigsQueryDTO): Promise<PaginatedResponse<GigResponseDTO>>;
 	buscarPorVendedor(vendedorId: string): Promise<GigResponseDTO[]>;
-	obtenerOpinionesDeGig(gigId: string): Promise<OpinionResponseDTO[]>;
+	obtenerOpinionesDeGig(gigId: string, page?: number, limit?: number): Promise<PaginatedResponse<OpinionResponseDTO>>;
 	crearGig(data: CrearGigBodyDTO): Promise<GigResponseDTO>;
 	actualizarGig(id: string, data: ActualizarGigBodyDTO): Promise<GigResponseDTO>;
 	eliminarGig(id: string): Promise<void>;

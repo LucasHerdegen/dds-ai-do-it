@@ -1,13 +1,6 @@
 import { GigsController } from '../controllers/GigsController';
-import { InMemoryCategoriasRepository } from '../repositories/InMemoryCategoriasRepository';
-import { InMemoryGigsRepository } from '../repositories/InMemoryGigsRepository';
-import { InMemoryOpinionesRepository } from '../repositories/InMemoryOpinionesRepository';
 import { GigsService } from '../services/GigsService';
-import { usuariosRepository } from './UsuariosDependencies';
-
-export const gigsRepository = new InMemoryGigsRepository();
-export const opinionesRepository = new InMemoryOpinionesRepository();
-export const categoriasRepository = new InMemoryCategoriasRepository();
+import { categoriasRepository, gigsRepository, opinionesRepository, usuariosRepository } from './Repositories';
 
 export const gigsService = new GigsService(
 	gigsRepository,
