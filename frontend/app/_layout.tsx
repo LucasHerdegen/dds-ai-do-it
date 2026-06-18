@@ -6,6 +6,7 @@ import 'react-native-reanimated';
 import '../global.css';
 
 import { useColorScheme } from '@/src/components/useColorScheme';
+import { ToastProvider } from '@/src/components/ui/Toast';
 
 export {
 	// Catch any errors thrown by the Layout component.
@@ -47,8 +48,6 @@ export default function RootLayout()
 
 	return <RootLayoutNav />;
 }
-
-import { ToastProvider } from '@/src/components/ui/Toast';
 
 function RootLayoutNav()
 {
