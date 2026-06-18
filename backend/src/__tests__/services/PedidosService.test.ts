@@ -9,6 +9,7 @@ import { Pedido } from '../../domain/Pedido';
 import { Usuario } from '../../domain/Usuario';
 import type { IGigsRepository } from '../../repositories/IGigsRepository';
 import { InMemoryPedidosRepository } from '../../repositories/InMemoryPedidosRepository';
+import type { IOpinionesRepository } from '../../repositories/IOpinionesRepository';
 import type { IUsuariosRepository } from '../../repositories/IUsuariosRepository';
 import { PedidosService } from '../../services/PedidosService';
 
@@ -19,6 +20,7 @@ describe('PedidosService Unit Tests', () =>
 
 	let mockGigRepo: jest.Mocked<IGigsRepository>;
 	let mockUsuarioRepo: jest.Mocked<IUsuariosRepository>;
+	let mockOpinionesRepo: jest.Mocked<IOpinionesRepository>;
 
 	let cliente: Usuario;
 	let freelancer: Usuario;
@@ -52,7 +54,12 @@ describe('PedidosService Unit Tests', () =>
 			buscarPorId: jest.fn()
 		};
 
-		pedidosService = new PedidosService(pedidosRepo, mockGigRepo, mockUsuarioRepo);
+		mockOpinionesRepo = {
+			guardar: jest.fn(),
+			buscarPorGig: jest.fn()
+		};
+
+		pedidosService = new PedidosService(pedidosRepo, mockGigRepo, mockUsuarioRepo, mockOpinionesRepo);
 	});
 
 	it('debería crear un pedido exitosamente (Triple A)', async () =>
@@ -180,5 +187,22 @@ describe('PedidosService Unit Tests', () =>
 
 		expect(pedidosDelGig.length).toBe(1);
 		expect(pedidosDelGig[0].getId()).toBe(pedido1.getId());
+	});
+
+	it('debería permitir calificar un pedido en estado ENTREGADO', async () =>
+	{
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
+
+		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+
+		// Forzamos estado a entregado para la prueba
+		pedido.actualizarEstado(EstadoPedido.ENTREGADO);
+		await pedidosRepo.guardar(pedido);
+
+		const calificado = await pedidosService.calificarPedido(pedido.getId(), cliente.getId(), 5, 'Excelente trabajo');
+
+		expect(calificado.getPuntuacion()).toBe(5);
+		expect(mockOpinionesRepo.guardar).toHaveBeenCalled();
 	});
 });

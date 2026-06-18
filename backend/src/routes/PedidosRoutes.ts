@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { pedidosController } from '../config/PedidosDependencies';
 import {
 	ActualizarEstadoPedidoSchema,
+	CalificarPedidoSchema,
 	CancelarPedidoSchema,
 	CrearPedidoSchema,
 	ObtenerPedidosPorGigSchema
@@ -37,6 +38,12 @@ pedidosRoutes.patch(
 	'/:id/estado',
 	validateSchema(ActualizarEstadoPedidoSchema),
 	pedidosController.actualizarEstadoPedido
+);
+
+pedidosRoutes.post(
+	'/:id/calificar',
+	validateSchema(CalificarPedidoSchema),
+	pedidosController.calificarPedido
 );
 
 export { pedidosRoutes };

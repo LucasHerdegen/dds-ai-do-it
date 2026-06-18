@@ -13,4 +13,5 @@ export interface IPedidosService
 		nuevoEstado: EstadoPedido,
 		rol: 'cliente' | 'freelancer'
 	): Promise<Pedido>;
+	calificarPedido(pedidoId: string, usuarioId: string, puntuacion: number, detalle: string): Promise<Pedido>;
 }

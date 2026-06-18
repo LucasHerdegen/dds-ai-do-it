@@ -5,7 +5,8 @@ import {
 	BuscarGigsSchema,
 	BuscarMisGigsSchema,
 	CrearGigSchema,
-	EliminarGigSchema
+	EliminarGigSchema,
+	ObtenerOpinionesGigSchema
 } from '../dtos/GigDTOs';
 import { validateSchema } from '../middlewares/ValidationMiddleware';
 
@@ -16,5 +17,6 @@ gigsRoutes.post('/', validateSchema(CrearGigSchema), gigsController.crearGig);
 gigsRoutes.put('/:id', validateSchema(ActualizarGigSchema), gigsController.actualizarGig);
 gigsRoutes.delete('/:id', validateSchema(EliminarGigSchema), gigsController.eliminarGig);
 gigsRoutes.get('/vendedor/:vendedorId', validateSchema(BuscarMisGigsSchema), gigsController.buscarPorVendedor);
+gigsRoutes.get('/:id/opiniones', validateSchema(ObtenerOpinionesGigSchema), gigsController.obtenerOpinionesDeGig);
 
 export { gigsRoutes };

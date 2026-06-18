@@ -1,10 +1,17 @@
-import type { ActualizarGigBodyDTO, BuscarGigsQueryDTO, CrearGigBodyDTO, GigResponseDTO } from '../dtos/GigDTOs';
+import type {
+	ActualizarGigBodyDTO,
+	BuscarGigsQueryDTO,
+	CrearGigBodyDTO,
+	GigResponseDTO,
+	OpinionResponseDTO
+} from '../dtos/GigDTOs';
 import type { PaginatedResponse } from '../dtos/PaginatedResponse';
 
 export interface IGigsService
 {
 	buscarGigs(queryDTO: BuscarGigsQueryDTO): Promise<PaginatedResponse<GigResponseDTO>>;
 	buscarPorVendedor(vendedorId: string): Promise<GigResponseDTO[]>;
+	obtenerOpinionesDeGig(gigId: string): Promise<OpinionResponseDTO[]>;
 	crearGig(data: CrearGigBodyDTO): Promise<GigResponseDTO>;
 	actualizarGig(id: string, data: ActualizarGigBodyDTO): Promise<GigResponseDTO>;
 	eliminarGig(id: string): Promise<void>;

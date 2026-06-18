@@ -72,4 +72,17 @@ export class GigsController
 			next(error);
 		}
 	};
+
+	public obtenerOpinionesDeGig = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+	{
+		try
+		{
+			const gigId = req.params.id as string;
+			const result = await this.gigsService.obtenerOpinionesDeGig(gigId);
+			res.status(200).json({ data: result });
+		} catch (error: any)
+		{
+			next(error);
+		}
+	};
 }
