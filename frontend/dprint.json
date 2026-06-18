@@ -20,7 +20,10 @@
 		"**/.next",
 		"**/dist",
 		"**/build",
-		"**/.vscode"
+		"**/.vscode",
+		"**/.expo",
+		"**/ios",
+		"**/android"
 	],
 	"plugins": [
 		"https://plugins.dprint.dev/typescript-0.93.0.wasm",
