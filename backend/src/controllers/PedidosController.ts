@@ -53,4 +53,38 @@ export class PedidosController
 			next(error);
 		}
 	};
+
+	public actualizarEstadoPedido = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+	{
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const rol = (req as any).user.role === 'freelancer' ? 'freelancer' : 'cliente';
+			const id = req.params.id as string;
+			const { estado } = req.body;
+
+			const pedido = await this.pedidosService.actualizarEstadoPedido(id, usuarioId, estado, rol);
+
+			res.status(200).json({ data: pedido, message: 'Estado del pedido actualizado exitosamente' });
+		} catch (error: any)
+		{
+			next(error);
+		}
+	};
+
+	public obtenerPedidosPorGig = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+	{
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const gigId = req.params.gigId as string;
+
+			const pedidos = await this.pedidosService.obtenerPedidosPorGig(gigId, usuarioId);
+
+			res.status(200).json({ data: pedidos });
+		} catch (error: any)
+		{
+			next(error);
+		}
+	};
 }

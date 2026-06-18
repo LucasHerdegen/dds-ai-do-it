@@ -67,4 +67,15 @@ describe('PedidosController Integration Tests', () =>
 		expect(response.status).toBe(401);
 		expect(response.body.error).toBe('Token de autenticación no proporcionado o inválido');
 	});
+
+	it('PATCH /pedidos/:id/estado debería retornar 400 si el estado es inválido', async () =>
+	{
+		const response = await request(app)
+			.patch(`/pedidos/${uuidv4()}/estado`)
+			.set('Authorization', `Bearer ${tokenFreelancer}`)
+			.send({ estado: 'ESTADO_INVENTADO' });
+
+		expect(response.status).toBe(400);
+		expect(response.body.error).toBe('Error de validación de datos');
+	});
 });
