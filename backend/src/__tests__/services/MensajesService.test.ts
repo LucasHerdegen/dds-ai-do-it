@@ -33,8 +33,8 @@ describe('MensajesService', () =>
 	{
 		it('deberia devolver el historial paginado', async () =>
 		{
-			const emisor = new Usuario('Test', 'User', 't@t.com', '123', 'emisorId');
-			const receptor = new Usuario('Test2', 'User2', 't2@t.com', '123', 'receptorId');
+			const emisor = new Usuario('Test', 'User', 't@t.com', '123', 'cliente', 'emisorId');
+			const receptor = new Usuario('Test2', 'User2', 't2@t.com', '123', 'cliente', 'receptorId');
 			const mensaje = new Mensaje(emisor, receptor, 'Hola', 'm1');
 
 			mensajesRepository.buscarEntreUsuarios.mockResolvedValue([mensaje]);
@@ -60,7 +60,7 @@ describe('MensajesService', () =>
 
 		it('deberia lanzar error si no existe el receptor', async () =>
 		{
-			const emisor = new Usuario('Test', 'User', 't@t.com', '123', 'emisorId');
+			const emisor = new Usuario('Test', 'User', 't@t.com', '123', 'cliente', 'emisorId');
 			usuariosRepository.buscarPorId.mockResolvedValueOnce(emisor);
 			usuariosRepository.buscarPorId.mockResolvedValueOnce(null);
 
@@ -70,8 +70,8 @@ describe('MensajesService', () =>
 
 		it('deberia guardar y devolver el mensaje enviado', async () =>
 		{
-			const emisor = new Usuario('Test', 'User', 't@t.com', '123', 'emisorId');
-			const receptor = new Usuario('Test2', 'User2', 't2@t.com', '123', 'receptorId');
+			const emisor = new Usuario('Test', 'User', 't@t.com', '123', 'cliente', 'emisorId');
+			const receptor = new Usuario('Test2', 'User2', 't2@t.com', '123', 'freelancer', 'receptorId');
 
 			usuariosRepository.buscarPorId.mockResolvedValueOnce(emisor);
 			usuariosRepository.buscarPorId.mockResolvedValueOnce(receptor);

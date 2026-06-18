@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { StorageService } from '../services/StorageService';
 import { useAuthStore } from '../store/useAuthStore';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
@@ -10,7 +10,7 @@ interface RequestOptions extends RequestInit
 
 export const apiClient = async <T = any>(endpoint: string, options: RequestOptions = {}): Promise<T> =>
 {
-	const token = await SecureStore.getItemAsync('jwt_token');
+	const token = await StorageService.getItemAsync('jwt_token');
 
 	const headers: Record<string, string> = {
 		'Content-Type': 'application/json',
@@ -40,7 +40,7 @@ export const apiClient = async <T = any>(endpoint: string, options: RequestOptio
 
 		if (response.status === 401)
 		{
-			await SecureStore.deleteItemAsync('jwt_token');
+			await StorageService.deleteItemAsync('jwt_token');
 			useAuthStore.getState().logout();
 		}
 

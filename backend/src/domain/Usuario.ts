@@ -8,15 +8,17 @@ export class Usuario
 	private apellido: string;
 	private email: string;
 	private passwordHash: string;
+	private rol: 'cliente' | 'freelancer';
 	private favoritos: Gig[];
 
-	constructor(nombre: string, apellido: string, email: string, passwordHash: string, id?: string)
+	constructor(nombre: string, apellido: string, email: string, passwordHash: string, rol: 'cliente' | 'freelancer', id?: string)
 	{
 		this.id = id ?? uuidv4();
 		this.nombre = nombre;
 		this.apellido = apellido;
 		this.email = email;
 		this.passwordHash = passwordHash;
+		this.rol = rol;
 		this.favoritos = [];
 	}
 
@@ -26,6 +28,7 @@ export class Usuario
 	public getApellido = (): string => this.apellido;
 	public getEmail = (): string => this.email;
 	public getPasswordHash = (): string => this.passwordHash;
+	public getRol = (): 'cliente' | 'freelancer' => this.rol;
 	public getFavoritos = (): Gig[] => [...this.favoritos];
 
 	public agregarFavorito(gig: Gig): void
