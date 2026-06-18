@@ -29,11 +29,15 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.0.0",
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.2.2",
     "cross-env": "^10.1.0",
     "dprint": "^0.54.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~56.0.4",
+    "jest": "^30.4.2",
+    "jest-expo": "^56.0.5",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -42,7 +46,7 @@
     "android": "cross-env EXPO_METRO_MAX_WORKERS=2 NODE_OPTIONS=--max-old-space-size=4096 expo start --android",
     "ios": "cross-env EXPO_METRO_MAX_WORKERS=2 NODE_OPTIONS=--max-old-space-size=4096 expo start --ios",
     "web": "cross-env EXPO_METRO_MAX_WORKERS=2 NODE_OPTIONS=--max-old-space-size=4096 expo start --web",
-    "test": "jest --watchAll",
+    "test": "jest --passWithNoTests",
     "lint": "expo lint",
     "format": "dprint fmt",
     "format:check": "dprint check"
