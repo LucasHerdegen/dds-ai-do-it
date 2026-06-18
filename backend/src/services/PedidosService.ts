@@ -37,10 +37,14 @@ export class PedidosService implements IPedidosService
 		const pedido = await this.pedidosRepository.buscarPorId(pedidoId);
 		if (!pedido) throw new NotFoundError('Pedido no encontrado');
 
-		if (pedido.getCliente().getId() !== usuarioId) throw new ValidationError('Solo el cliente puede cancelar el pedido');
+		const esCliente = pedido.getCliente().getId() === usuarioId;
+		const esFreelancer = pedido.getGig().getVendedor().getId() === usuarioId;
+
+		if (!esCliente && !esFreelancer) throw new ValidationError('No tienes permisos para cancelar este pedido');
 
 		pedido.actualizarEstado(EstadoPedido.CANCELADO);
 		await this.pedidosRepository.guardar(pedido);
+
 		return pedido;
 	};
 
@@ -48,5 +52,54 @@ export class PedidosService implements IPedidosService
 	{
 		if (rol === 'cliente') return await this.pedidosRepository.buscarPorCliente(usuarioId);
 		return await this.pedidosRepository.buscarPorFreelancer(usuarioId);
+	};
+
+	public obtenerPedidosPorGig = async (gigId: string, usuarioId: string): Promise<Pedido[]> =>
+	{
+		const gig = await this.gigsRepository.buscarPorId(gigId);
+		if (!gig) throw new NotFoundError('Gig no encontrado');
+
+		if (gig.getVendedor().getId() !== usuarioId)
+			throw new ValidationError('Solo el dueño del gig puede ver sus pedidos');
+
+		const pedidosFreelancer = await this.pedidosRepository.buscarPorFreelancer(usuarioId);
+
+		return pedidosFreelancer.filter(p => p.getGig().getId() === gigId);
+	};
+
+	public actualizarEstadoPedido = async (
+		pedidoId: string,
+		usuarioId: string,
+		nuevoEstado: EstadoPedido,
+		rol: 'cliente' | 'freelancer'
+	): Promise<Pedido> =>
+	{
+		const pedido = await this.pedidosRepository.buscarPorId(pedidoId);
+		if (!pedido) throw new NotFoundError('Pedido no encontrado');
+
+		const esFreelancer = pedido.getGig().getVendedor().getId() === usuarioId;
+		const esCliente = pedido.getCliente().getId() === usuarioId;
+
+		if (rol === 'freelancer')
+		{
+			if (!esFreelancer) throw new ValidationError('No tienes permisos sobre este pedido');
+
+			if (
+				nuevoEstado !== EstadoPedido.CONFIRMADO && nuevoEstado !== EstadoPedido.EN_REVISION
+				&& nuevoEstado !== EstadoPedido.CANCELADO
+			)
+				throw new ValidationError('El freelancer solo puede transicionar a CONFIRMADO, EN_REVISION o CANCELADO');
+		} else if (rol === 'cliente')
+		{
+			if (!esCliente) throw new ValidationError('No tienes permisos sobre este pedido');
+
+			if (nuevoEstado !== EstadoPedido.ENTREGADO && nuevoEstado !== EstadoPedido.CANCELADO)
+				throw new ValidationError('El cliente solo puede transicionar a ENTREGADO o CANCELADO');
+		}
+
+		pedido.actualizarEstado(nuevoEstado);
+		await this.pedidosRepository.guardar(pedido);
+
+		return pedido;
 	};
 }

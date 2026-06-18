@@ -103,14 +103,82 @@ describe('PedidosService Unit Tests', () =>
 		expect(guardado?.getEstado()).toBe(EstadoPedido.CANCELADO);
 	});
 
-	it('no debería permitir cancelar un pedido si no es el cliente', async () =>
+	it('debería permitir cancelar un pedido si el usuario es el freelancer', async () =>
 	{
 		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
 		mockGigRepo.buscarPorId.mockResolvedValue(gig);
 
 		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
-		await expect(pedidosService.cancelarPedido(pedido.getId(), freelancer.getId()))
+		const pedidoCancelado = await pedidosService.cancelarPedido(pedido.getId(), freelancer.getId());
+
+		expect(pedidoCancelado.getEstado()).toBe(EstadoPedido.CANCELADO);
+	});
+
+	it('no debería permitir cancelar un pedido si no es el cliente ni el freelancer', async () =>
+	{
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
+
+		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+		const otroUsuario = new Usuario('Otro', 'Usuario', 'otro@test.com', '123');
+
+		await expect(pedidosService.cancelarPedido(pedido.getId(), otroUsuario.getId()))
 			.rejects.toThrow(ValidationError);
+	});
+
+	it('debería permitir al freelancer actualizar el estado a CONFIRMADO o EN_REVISION', async () =>
+	{
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
+
+		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+
+		await pedidosService.actualizarEstadoPedido(
+			pedido.getId(),
+			freelancer.getId(),
+			EstadoPedido.CONFIRMADO,
+			'freelancer'
+		);
+		expect(pedido.getEstado()).toBe(EstadoPedido.CONFIRMADO);
+
+		await pedidosService.actualizarEstadoPedido(
+			pedido.getId(),
+			freelancer.getId(),
+			EstadoPedido.EN_REVISION,
+			'freelancer'
+		);
+		expect(pedido.getEstado()).toBe(EstadoPedido.EN_REVISION);
+	});
+
+	it('no debería permitir al freelancer actualizar a ENTREGADO', async () =>
+	{
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
+
+		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+
+		await expect(
+			pedidosService.actualizarEstadoPedido(pedido.getId(), freelancer.getId(), EstadoPedido.ENTREGADO, 'freelancer')
+		)
+			.rejects.toThrow(ValidationError);
+	});
+
+	it('debería devolver solo los pedidos de un gig particular para el freelancer', async () =>
+	{
+		mockUsuarioRepo.buscarPorId.mockResolvedValue(cliente);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
+
+		const pedido1 = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
+
+		const gig2 = new Gig('Otro Gig', 'Desc', categoria, [paquete], [], freelancer);
+		mockGigRepo.buscarPorId.mockResolvedValue(gig2);
+		const pedido2 = await pedidosService.crearPedido(cliente.getId(), gig2.getId(), paquete.getId());
+
+		mockGigRepo.buscarPorId.mockResolvedValue(gig);
+		const pedidosDelGig = await pedidosService.obtenerPedidosPorGig(gig.getId(), freelancer.getId());
+
+		expect(pedidosDelGig.length).toBe(1);
+		expect(pedidosDelGig[0].getId()).toBe(pedido1.getId());
 	});
 });
