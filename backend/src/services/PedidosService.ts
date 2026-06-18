@@ -29,10 +29,12 @@ export class PedidosService implements IPedidosService
 
 	public crearPedido = async (clienteId: string, gigId: string, paqueteId: string): Promise<PedidoResponseDTO> =>
 	{
-		const cliente = await this.usuariosRepository.buscarPorId(clienteId);
-		if (!cliente) throw new NotFoundError('Cliente no encontrado');
+		const [cliente, gig] = await Promise.all([
+			this.usuariosRepository.buscarPorId(clienteId),
+			this.gigsRepository.buscarPorId(gigId)
+		]);
 
-		const gig = await this.gigsRepository.buscarPorId(gigId);
+		if (!cliente) throw new NotFoundError('Cliente no encontrado');
 		if (!gig) throw new NotFoundError('Gig no encontrado');
 
 		const paquete = gig.getPaquetes().find(p => p.getId() === paqueteId);

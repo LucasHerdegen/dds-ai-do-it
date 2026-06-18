@@ -29,10 +29,12 @@ export class MensajesService implements IMensajesService
 
 	public enviarMensaje = async (emisorId: string, receptorId: string, contenido: string): Promise<MensajeResponseDTO> =>
 	{
-		const emisor = await this.usuariosRepository.buscarPorId(emisorId);
-		if (!emisor) throw new NotFoundError('Emisor');
+		const [emisor, receptor] = await Promise.all([
+			this.usuariosRepository.buscarPorId(emisorId),
+			this.usuariosRepository.buscarPorId(receptorId)
+		]);
 
-		const receptor = await this.usuariosRepository.buscarPorId(receptorId);
+		if (!emisor) throw new NotFoundError('Emisor');
 		if (!receptor) throw new NotFoundError('Receptor');
 
 		const nuevoMensaje = new Mensaje(emisor, receptor, contenido);
