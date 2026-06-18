@@ -1,9 +1,10 @@
 export interface Usuario
 {
 	id: string;
+	email: string;
 	nombre: string;
 	apellido: string;
-	email: string;
+	rol: 'cliente' | 'freelancer';
 }
 
 export interface Categoria

@@ -1,19 +1,26 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Animated, Text, TouchableOpacity, View } from 'react-native';
+import { useToastAnimation } from '../../hooks/useToastAnimation';
 import { ToastMessage, useToastStore } from '../../store/useToastStore';
 import { cn } from './Button';
-import { useToastAnimation } from '../../hooks/useToastAnimation';
 
 function ToastItem({ toast }: { toast: ToastMessage; })
 {
 	const hideToast = useToastStore(state => state.hideToast);
-	const { opacity, translateY } = useToastAnimation();
+	const startExitToast = useToastStore(state => state.startExitToast);
+	const { opacity, translateY, exitAnimation } = useToastAnimation();
 
 	const bgClasses = {
 		success: 'bg-green-500',
 		error: 'bg-red-500',
 		info: 'bg-gray-800'
 	};
+
+	useEffect(() => {
+		if (toast.isExiting) {
+			exitAnimation().then(() => hideToast(toast.id));
+		}
+	}, [toast.isExiting, toast.id, exitAnimation, hideToast]);
 
 	return (
 		<Animated.View
@@ -24,7 +31,7 @@ function ToastItem({ toast }: { toast: ToastMessage; })
 			)}
 		>
 			<Text className='text-white font-medium flex-1 mr-4'>{toast.message}</Text>
-			<TouchableOpacity onPress={() => hideToast(toast.id)}>
+			<TouchableOpacity onPress={() => startExitToast(toast.id)}>
 				<Text className='text-white font-bold text-lg leading-none'>×</Text>
 			</TouchableOpacity>
 		</Animated.View>

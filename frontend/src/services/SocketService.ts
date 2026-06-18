@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { StorageService } from './StorageService';
 import { io, Socket } from 'socket.io-client';
 
 class SocketService
@@ -10,7 +10,7 @@ class SocketService
 	{
 		if (this.socket?.connected) return;
 
-		const token = await SecureStore.getItemAsync('jwt_token');
+		const token = await StorageService.getItemAsync('jwt_token');
 
 		if (!token) return;
 

@@ -25,7 +25,7 @@ export class UsuariosService implements IUsuariosService
 		this.jwtSecret = process.env.JWT_SECRET || 'secret-key';
 	}
 
-	public registrarUsuario = async (dto: RegisterDTO): Promise<{ token: string; }> =>
+	public registrarUsuario = async (dto: RegisterDTO): Promise<{ token: string; usuario: any; }> =>
 	{
 		const usuarioExistente = await this.usuariosRepository.buscarPorEmail(dto.email);
 		if (usuarioExistente) throw new UserAlreadyExistsError(dto.email);
@@ -33,14 +33,23 @@ export class UsuariosService implements IUsuariosService
 		const salt = await bcrypt.genSalt(10);
 		const passwordHash = await bcrypt.hash(dto.password, salt);
 
-		const nuevoUsuario = new Usuario(dto.nombre, dto.apellido, dto.email, passwordHash);
+		const nuevoUsuario = new Usuario(dto.nombre, dto.apellido, dto.email, passwordHash, dto.rol);
 		await this.usuariosRepository.guardar(nuevoUsuario);
 
 		const token = this.generarToken(nuevoUsuario);
-		return { token };
+		return {
+			token,
+			usuario: {
+				id: nuevoUsuario.getId(),
+				email: nuevoUsuario.getEmail(),
+				nombre: nuevoUsuario.getNombre(),
+				apellido: nuevoUsuario.getApellido(),
+				rol: nuevoUsuario.getRol()
+			}
+		};
 	};
 
-	public loginUsuario = async (dto: LoginDTO): Promise<{ token: string; }> =>
+	public loginUsuario = async (dto: LoginDTO): Promise<{ token: string; usuario: any; }> =>
 	{
 		const usuario = await this.usuariosRepository.buscarPorEmail(dto.email);
 		if (!usuario) throw new InvalidCredentialsError();
@@ -49,7 +58,16 @@ export class UsuariosService implements IUsuariosService
 		if (!isMatch) throw new InvalidCredentialsError();
 
 		const token = this.generarToken(usuario);
-		return { token };
+		return {
+			token,
+			usuario: {
+				id: usuario.getId(),
+				email: usuario.getEmail(),
+				nombre: usuario.getNombre(),
+				apellido: usuario.getApellido(),
+				rol: usuario.getRol()
+			}
+		};
 	};
 
 	public agregarFavorito = async (usuarioId: string, gigId: string): Promise<void> =>
@@ -106,7 +124,8 @@ export class UsuariosService implements IUsuariosService
 				id: usuario.getId(),
 				email: usuario.getEmail(),
 				nombre: usuario.getNombre(),
-				apellido: usuario.getApellido()
+				apellido: usuario.getApellido(),
+				rol: usuario.getRol()
 			},
 			this.jwtSecret,
 			{ expiresIn: '24h' }

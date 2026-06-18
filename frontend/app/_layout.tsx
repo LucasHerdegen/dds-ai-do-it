@@ -5,8 +5,12 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 import '../global.css';
 
-import { useColorScheme } from '@/src/components/useColorScheme';
 import { ToastProvider } from '@/src/components/ui/Toast';
+import { useColorScheme } from '@/src/components/useColorScheme';
+import { useProtectedRoute } from '@/src/hooks/useProtectedRoute';
+import { StorageService } from '@/src/services/StorageService';
+import { useAuthStore } from '@/src/store/useAuthStore';
+import { Usuario } from '@/src/types';
 
 export {
 	// Catch any errors thrown by the Layout component.
@@ -26,6 +30,34 @@ export default function RootLayout()
 	const [loaded, error] = useFonts({
 		SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf')
 	});
+
+	const login = useAuthStore(state => state.login);
+	const logout = useAuthStore(state => state.logout);
+
+	useEffect(() =>
+	{
+		async function checkSession()
+		{
+			try
+			{
+				const token = await StorageService.getItemAsync('jwt_token');
+				const userStr = await StorageService.getItemAsync('user_data');
+				if (token && userStr)
+				{
+					const user: Usuario = JSON.parse(userStr);
+					login(token, user);
+				} else
+				{
+					logout();
+				}
+			} catch (e)
+			{
+				console.error('Error recovering session', e);
+				logout();
+			}
+		}
+		checkSession();
+	}, []);
 
 	// Expo Router uses Error Boundaries to catch errors in the navigation tree.
 	useEffect(() =>
@@ -49,13 +81,18 @@ export default function RootLayout()
 	return <RootLayoutNav />;
 }
 
+import { NavBar } from '@/src/components/ui/NavBar';
+
 function RootLayoutNav()
 {
 	const colorScheme = useColorScheme();
+	useProtectedRoute();
 
 	return (
 		<ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+			<NavBar />
 			<Stack>
+				<Stack.Screen name='(auth)' options={{ headerShown: false }} />
 				<Stack.Screen name='(tabs)' options={{ headerShown: false }} />
 				<Stack.Screen name='modal' options={{ presentation: 'modal' }} />
 			</Stack>

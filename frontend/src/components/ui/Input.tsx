@@ -1,9 +1,10 @@
 import React from 'react';
-import { TextInput, TextInputProps, View, Text } from 'react-native';
-import { cn } from './Button';
+import { Text, TextInput, TextInputProps, View } from 'react-native';
 import { useInputFocus } from '../../hooks/useInputFocus';
+import { cn } from './Button';
 
-export interface InputProps extends TextInputProps {
+export interface InputProps extends TextInputProps
+{
 	label?: string;
 	error?: string;
 	leftIcon?: React.ReactNode;
@@ -19,7 +20,8 @@ export function Input({
 	onFocus,
 	onBlur,
 	...props
-}: InputProps) {
+}: InputProps)
+{
 	const { isFocused, handleFocus, handleBlur } = useInputFocus(onFocus, onBlur);
 
 	return (
@@ -41,7 +43,8 @@ export function Input({
 				{leftIcon && <View className='mr-2'>{leftIcon}</View>}
 
 				<TextInput
-					className='flex-1 text-base text-text'
+					className='flex-1 text-base text-text outline-none'
+					style={{ outlineStyle: 'none' } as any}
 					placeholderTextColor='#6B7280'
 					onFocus={handleFocus}
 					onBlur={handleBlur}

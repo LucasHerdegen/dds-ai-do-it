@@ -5,13 +5,16 @@ import { SocketConfig } from './config/SocketConfig';
 import { errorHandler } from './middlewares/ErrorHandler';
 import { routes } from './routes';
 
+import cors from 'cors';
+
 const app: Express = express();
 const httpServer = createServer(app);
-const configuration = { port: process.env.PORT || 3000, host: process.env.HOST || 'http://localhost' };
+const configuration = { port: process.env.PORT || 3000, host: process.env.HOST || '0.0.0.0' };
 
+app.use(cors());
 app.use(express.json());
 
-app.use('/', routes);
+app.use('/api', routes);
 
 app.use(errorHandler);
 
