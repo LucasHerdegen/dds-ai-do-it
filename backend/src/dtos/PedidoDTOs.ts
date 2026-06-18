@@ -44,6 +44,26 @@ export const CalificarPedidoSchema = z.object({
 	})
 });
 
+export interface PedidoResponseDTO
+{
+	id: string;
+	cliente: {
+		id: string;
+		nombre: string;
+	};
+	gig: {
+		id: string;
+		nombre: string;
+	};
+	paquete: {
+		id: string;
+		nombre: string;
+	};
+	total: number;
+	estado: string;
+	puntuacion: number;
+}
+
 export type CrearPedidoDTO = z.infer<typeof CrearPedidoSchema>['body'];
 export type ActualizarEstadoPedidoDTO = z.infer<typeof ActualizarEstadoPedidoSchema>['body'];
 export type CalificarPedidoDTO = z.infer<typeof CalificarPedidoSchema>['body'];

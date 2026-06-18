@@ -69,13 +69,14 @@ describe('PedidosService Unit Tests', () =>
 
 		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
-		expect(pedido).toBeInstanceOf(Pedido);
-		expect(pedido.getCliente()).toBe(cliente);
-		expect(pedido.getTotal()).toBe(100);
-		expect(pedido.getEstado()).toBe(EstadoPedido.PENDIENTE);
+		expect(pedido.id).toBeDefined();
+		expect(pedido.cliente.id).toBe(cliente.getId());
+		expect(pedido.total).toBe(100);
+		expect(pedido.estado).toBe(EstadoPedido.PENDIENTE);
 
-		const guardado = await pedidosRepo.buscarPorId(pedido.getId());
-		expect(guardado).toBe(pedido);
+		const guardado = await pedidosRepo.buscarPorId(pedido.id);
+		expect(guardado).toBeDefined();
+		expect(guardado?.getId()).toBe(pedido.id);
 	});
 
 	it('debería fallar al crear pedido si el cliente no existe', async () =>
@@ -102,11 +103,11 @@ describe('PedidosService Unit Tests', () =>
 
 		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
-		const pedidoCancelado = await pedidosService.cancelarPedido(pedido.getId(), cliente.getId());
+		const pedidoCancelado = await pedidosService.cancelarPedido(pedido.id, cliente.getId());
 
-		expect(pedidoCancelado.getEstado()).toBe(EstadoPedido.CANCELADO);
+		expect(pedidoCancelado.estado).toBe(EstadoPedido.CANCELADO);
 
-		const guardado = await pedidosRepo.buscarPorId(pedido.getId());
+		const guardado = await pedidosRepo.buscarPorId(pedido.id);
 		expect(guardado?.getEstado()).toBe(EstadoPedido.CANCELADO);
 	});
 
@@ -117,9 +118,9 @@ describe('PedidosService Unit Tests', () =>
 
 		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
-		const pedidoCancelado = await pedidosService.cancelarPedido(pedido.getId(), freelancer.getId());
+		const pedidoCancelado = await pedidosService.cancelarPedido(pedido.id, freelancer.getId());
 
-		expect(pedidoCancelado.getEstado()).toBe(EstadoPedido.CANCELADO);
+		expect(pedidoCancelado.estado).toBe(EstadoPedido.CANCELADO);
 	});
 
 	it('no debería permitir cancelar un pedido si no es el cliente ni el freelancer', async () =>
@@ -130,7 +131,7 @@ describe('PedidosService Unit Tests', () =>
 		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 		const otroUsuario = new Usuario('Otro', 'Usuario', 'otro@test.com', '123');
 
-		await expect(pedidosService.cancelarPedido(pedido.getId(), otroUsuario.getId()))
+		await expect(pedidosService.cancelarPedido(pedido.id, otroUsuario.getId()))
 			.rejects.toThrow(ValidationError);
 	});
 
@@ -141,21 +142,21 @@ describe('PedidosService Unit Tests', () =>
 
 		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
-		await pedidosService.actualizarEstadoPedido(
-			pedido.getId(),
+		const p1 = await pedidosService.actualizarEstadoPedido(
+			pedido.id,
 			freelancer.getId(),
 			EstadoPedido.CONFIRMADO,
 			'freelancer'
 		);
-		expect(pedido.getEstado()).toBe(EstadoPedido.CONFIRMADO);
+		expect(p1.estado).toBe(EstadoPedido.CONFIRMADO);
 
-		await pedidosService.actualizarEstadoPedido(
-			pedido.getId(),
+		const p2 = await pedidosService.actualizarEstadoPedido(
+			pedido.id,
 			freelancer.getId(),
 			EstadoPedido.EN_REVISION,
 			'freelancer'
 		);
-		expect(pedido.getEstado()).toBe(EstadoPedido.EN_REVISION);
+		expect(p2.estado).toBe(EstadoPedido.EN_REVISION);
 	});
 
 	it('no debería permitir al freelancer actualizar a ENTREGADO', async () =>
@@ -166,7 +167,7 @@ describe('PedidosService Unit Tests', () =>
 		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
 		await expect(
-			pedidosService.actualizarEstadoPedido(pedido.getId(), freelancer.getId(), EstadoPedido.ENTREGADO, 'freelancer')
+			pedidosService.actualizarEstadoPedido(pedido.id, freelancer.getId(), EstadoPedido.ENTREGADO, 'freelancer')
 		)
 			.rejects.toThrow(ValidationError);
 	});
@@ -186,7 +187,7 @@ describe('PedidosService Unit Tests', () =>
 		const pedidosDelGig = await pedidosService.obtenerPedidosPorGig(gig.getId(), freelancer.getId());
 
 		expect(pedidosDelGig.length).toBe(1);
-		expect(pedidosDelGig[0].getId()).toBe(pedido1.getId());
+		expect(pedidosDelGig[0].id).toBe(pedido1.id);
 	});
 
 	it('debería permitir calificar un pedido en estado ENTREGADO', async () =>
@@ -197,12 +198,13 @@ describe('PedidosService Unit Tests', () =>
 		const pedido = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
 		// Forzamos estado a entregado para la prueba
-		pedido.actualizarEstado(EstadoPedido.ENTREGADO);
-		await pedidosRepo.guardar(pedido);
+		const guardado = await pedidosRepo.buscarPorId(pedido.id);
+		guardado?.actualizarEstado(EstadoPedido.ENTREGADO);
+		await pedidosRepo.guardar(guardado!);
 
-		const calificado = await pedidosService.calificarPedido(pedido.getId(), cliente.getId(), 5, 'Excelente trabajo');
+		const calificado = await pedidosService.calificarPedido(pedido.id, cliente.getId(), 5, 'Excelente trabajo');
 
-		expect(calificado.getPuntuacion()).toBe(5);
+		expect(calificado.puntuacion).toBe(5);
 		expect(mockOpinionesRepo.guardar).toHaveBeenCalled();
 	});
 });
