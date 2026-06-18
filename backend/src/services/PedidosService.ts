@@ -1,8 +1,10 @@
 import { NotFoundError } from '../domain/errors/NotFoundError';
 import { ValidationError } from '../domain/errors/ValidationError';
 import { EstadoPedido } from '../domain/EstadoPedido';
+import { Opinion } from '../domain/Opinion';
 import { Pedido } from '../domain/Pedido';
 import type { IGigsRepository } from '../repositories/IGigsRepository';
+import type { IOpinionesRepository } from '../repositories/IOpinionesRepository';
 import type { IPedidosRepository } from '../repositories/IPedidosRepository';
 import type { IUsuariosRepository } from '../repositories/IUsuariosRepository';
 import type { IPedidosService } from './IPedidosService';
@@ -12,7 +14,8 @@ export class PedidosService implements IPedidosService
 	constructor(
 		private readonly pedidosRepository: IPedidosRepository,
 		private readonly gigsRepository: IGigsRepository,
-		private readonly usuariosRepository: IUsuariosRepository
+		private readonly usuariosRepository: IUsuariosRepository,
+		private readonly opinionesRepository: IOpinionesRepository
 	)
 	{}
 
@@ -99,6 +102,31 @@ export class PedidosService implements IPedidosService
 
 		pedido.actualizarEstado(nuevoEstado);
 		await this.pedidosRepository.guardar(pedido);
+
+		return pedido;
+	};
+
+	public calificarPedido = async (
+		pedidoId: string,
+		usuarioId: string,
+		puntuacion: number,
+		detalle: string
+	): Promise<Pedido> =>
+	{
+		const pedido = await this.pedidosRepository.buscarPorId(pedidoId);
+		if (!pedido) throw new NotFoundError('Pedido no encontrado');
+
+		if (pedido.getCliente().getId() !== usuarioId)
+			throw new ValidationError('Solo el cliente del pedido puede calificarlo');
+		if (pedido.getEstado() !== EstadoPedido.ENTREGADO)
+			throw new ValidationError('Solo se pueden calificar pedidos en estado ENTREGADO');
+		if (pedido.getPuntuacion() > 0) throw new ValidationError('Este pedido ya ha sido calificado previamente');
+
+		pedido.calificar(puntuacion);
+		await this.pedidosRepository.guardar(pedido);
+
+		const opinion = new Opinion(pedido.getCliente(), pedido.getGig(), detalle, puntuacion);
+		await this.opinionesRepository.guardar(opinion);
 
 		return pedido;
 	};

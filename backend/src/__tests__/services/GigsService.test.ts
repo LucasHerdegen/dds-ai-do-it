@@ -30,7 +30,8 @@ describe('GigsService', () =>
 		};
 
 		opinionesRepositoryMock = {
-			buscarPorGig: jest.fn()
+			buscarPorGig: jest.fn(),
+			guardar: jest.fn()
 		};
 
 		categoriasRepositoryMock = {

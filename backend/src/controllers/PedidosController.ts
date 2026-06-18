@@ -87,4 +87,21 @@ export class PedidosController
 			next(error);
 		}
 	};
+
+	public calificarPedido = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+	{
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const id = req.params.id as string;
+			const { puntuacion, detalle } = req.body;
+
+			const pedido = await this.pedidosService.calificarPedido(id, usuarioId, puntuacion, detalle);
+
+			res.status(200).json({ data: pedido, message: 'Pedido calificado exitosamente' });
+		} catch (error: any)
+		{
+			next(error);
+		}
+	};
 }

@@ -82,6 +82,22 @@ export const BuscarMisGigsSchema = z.object({
 	})
 });
 
+export const ObtenerOpinionesGigSchema = z.object({
+	params: z.object({
+		id: z.uuid('ID de gig inválido')
+	})
+});
+
+export interface OpinionResponseDTO
+{
+	cliente: {
+		id: string;
+		nombre: string;
+	};
+	detalle: string;
+	puntuacion: number;
+}
+
 export type PaqueteCreateDTO = z.infer<typeof PaqueteCreateSchema>;
 export type CrearGigBodyDTO = z.infer<typeof CrearGigBodySchema>;
 export type ActualizarGigBodyDTO = z.infer<typeof ActualizarGigBodySchema>;

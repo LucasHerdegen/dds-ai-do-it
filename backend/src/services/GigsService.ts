@@ -1,7 +1,13 @@
 import { NotFoundError } from '../domain/errors/NotFoundError';
 import { Gig } from '../domain/Gig';
 import { Paquete } from '../domain/Paquete';
-import type { ActualizarGigBodyDTO, BuscarGigsQueryDTO, CrearGigBodyDTO, GigResponseDTO } from '../dtos/GigDTOs';
+import type {
+	ActualizarGigBodyDTO,
+	BuscarGigsQueryDTO,
+	CrearGigBodyDTO,
+	GigResponseDTO,
+	OpinionResponseDTO
+} from '../dtos/GigDTOs';
 import type { PaginatedResponse } from '../dtos/PaginatedResponse';
 import { GigMapper } from '../mappers/GigMapper';
 import type { ICategoriasRepository } from '../repositories/ICategoriasRepository';
@@ -84,6 +90,23 @@ export class GigsService implements IGigsService
 
 		const gigs = await this.gigsRepository.buscarPorVendedor(vendedorId);
 		return Promise.all(gigs.map(gig => this.mapToDTO(gig)));
+	};
+
+	public obtenerOpinionesDeGig = async (gigId: string): Promise<OpinionResponseDTO[]> =>
+	{
+		const gig = await this.gigsRepository.buscarPorId(gigId);
+		if (!gig) throw new NotFoundError('Gig no encontrado');
+
+		const opiniones = await this.opinionesRepository.buscarPorGig(gigId);
+
+		return opiniones.map(opinion => ({
+			cliente: {
+				id: opinion.getCliente().getId(),
+				nombre: `${opinion.getCliente().getNombre()} ${opinion.getCliente().getApellido()}`.trim()
+			},
+			detalle: opinion.getDetalle(),
+			puntuacion: opinion.getPuntuacion()
+		}));
 	};
 
 	public crearGig = async (data: CrearGigBodyDTO): Promise<GigResponseDTO> =>

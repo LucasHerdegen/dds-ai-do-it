@@ -31,5 +31,19 @@ export const ObtenerPedidosPorGigSchema = z.object({
 	})
 });
 
+export const CalificarPedidoSchema = z.object({
+	params: z.object({
+		id: z.uuid({ message: 'El id del pedido debe ser un UUID válido' })
+	}),
+	body: z.object({
+		puntuacion: z.number().int().min(1, 'La puntuación debe ser entre 1 y 5').max(
+			5,
+			'La puntuación debe ser entre 1 y 5'
+		),
+		detalle: z.string().min(1, 'El detalle de la opinión es requerido')
+	})
+});
+
 export type CrearPedidoDTO = z.infer<typeof CrearPedidoSchema>['body'];
 export type ActualizarEstadoPedidoDTO = z.infer<typeof ActualizarEstadoPedidoSchema>['body'];
+export type CalificarPedidoDTO = z.infer<typeof CalificarPedidoSchema>['body'];
