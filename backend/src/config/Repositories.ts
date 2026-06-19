@@ -54,19 +54,19 @@ const seedData = async () => {
         for (let i = 1; i <= 30; i++) {
             const categoriaActual = categorias[i % categorias.length] || catDev;
             const paquete = new Paquete(`Paquete ${i}`, `Descripción del paquete ${i}`, i * 10, i);
+            // Set date to (i) days ago so that ordering by date can be tested
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            
             const gig = new Gig(
                 `Servicio de Prueba ${i}`,
                 `Descripción detallada para el servicio de prueba número ${i}. Este gig fue generado automáticamente para probar la paginación.`,
                 categoriaActual,
                 [paquete],
                 ['https://picsum.photos/400/300?random=' + i],
-                freelancer
+                freelancer,
+                date
             );
-            
-            // Set date to (i) days ago so that ordering by date can be tested
-            const date = new Date();
-            date.setDate(date.getDate() - i);
-            gig.fechaPublicacion = date;
             
             await gigsRepository.guardar(gig);
         }
