@@ -65,7 +65,10 @@ export class GigsController
 		try
 		{
 			const vendedorId = req.params.vendedorId as string;
-			const result = await this.gigsService.buscarPorVendedor(vendedorId);
+			const queryParams = req.query as any;
+			const page = Number(queryParams.page) || 1;
+			const limit = Number(queryParams.limit) || 10;
+			const result = await this.gigsService.buscarPorVendedor(vendedorId, page, limit);
 			res.status(200).json(result);
 		} catch (error: any)
 		{

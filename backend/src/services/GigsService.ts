@@ -70,13 +70,15 @@ export class GigsService implements IGigsService
 		return paginateArray(gigsDTOs, page || 1, limit || 10);
 	};
 
-	public buscarPorVendedor = async (vendedorId: string): Promise<GigResponseDTO[]> =>
+	public buscarPorVendedor = async (vendedorId: string, page: number = 1, limit: number = 10): Promise<PaginatedResponse<GigResponseDTO>> =>
 	{
 		const vendedor = await this.usuariosRepository.buscarPorId(vendedorId);
 		if (!vendedor) throw new NotFoundError('Vendedor no encontrado');
 
 		const gigs = await this.gigsRepository.buscarPorVendedor(vendedorId);
-		return Promise.all(gigs.map(gig => this.mapToDTO(gig)));
+		const gigsDTOs = await Promise.all(gigs.map(gig => this.mapToDTO(gig)));
+		
+		return paginateArray(gigsDTOs, page, limit);
 	};
 
 	public obtenerOpinionesDeGig = async (
