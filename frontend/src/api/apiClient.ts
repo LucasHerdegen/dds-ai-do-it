@@ -18,9 +18,7 @@ export const apiClient = async <T = any>(endpoint: string, options: RequestOptio
 	};
 
 	if (token)
-	{
 		headers['Authorization'] = `Bearer ${token}`;
-	}
 
 	const url = `${API_BASE_URL}${endpoint}`;
 
@@ -30,9 +28,7 @@ export const apiClient = async <T = any>(endpoint: string, options: RequestOptio
 	};
 
 	if (options.data)
-	{
 		fetchOptions.body = JSON.stringify(options.data);
-	}
 
 	try
 	{
@@ -47,12 +43,9 @@ export const apiClient = async <T = any>(endpoint: string, options: RequestOptio
 		let responseData;
 		const contentType = response.headers.get('content-type');
 		if (contentType && contentType.includes('application/json'))
-		{
 			responseData = await response.json();
-		} else
-		{
+		else
 			responseData = await response.text();
-		}
 
 		if (!response.ok)
 		{
@@ -61,7 +54,7 @@ export const apiClient = async <T = any>(endpoint: string, options: RequestOptio
 		}
 
 		return responseData as T;
-	} catch (error)
+	} catch (error: any)
 	{
 		console.warn(`[API Error] ${options.method || 'GET'} ${url}:`, error.message || error);
 		throw error;
