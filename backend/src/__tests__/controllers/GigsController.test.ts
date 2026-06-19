@@ -125,7 +125,8 @@ describe('GigsController', () =>
 	it('debería retornar 200 y la lista de gigs de un vendedor', async () =>
 	{
 		mockReq = {
-			params: { vendedorId: '123e4567-e89b-12d3-a456-426614174003' }
+			params: { vendedorId: '123e4567-e89b-12d3-a456-426614174003' },
+			query: {}
 		};
 
 		gigsServiceMock.buscarPorVendedor.mockResolvedValue([]);
