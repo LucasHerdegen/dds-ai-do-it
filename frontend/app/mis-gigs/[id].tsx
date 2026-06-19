@@ -1,4 +1,4 @@
-import { View, Image, ScrollView, Platform, ActivityIndicator } from 'react-native';
+import { View, Image, ScrollView, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { Typography } from '../../src/components/ui/Typography';
 import { Button } from '../../src/components/ui/Button';
@@ -6,7 +6,6 @@ import { Gig } from '../../src/types';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Popup } from '../../src/components/ui/Popup';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 import { useGigDetalle } from '../../src/hooks/gigs/useGigDetalle';
 
 export default function GigDetalleScreen() {
@@ -31,11 +30,11 @@ export default function GigDetalleScreen() {
       await eliminarGig(gig.id, () => {
         setShowDeletePopup(false);
       });
-    } catch (error) {
+    } catch {
       setShowDeletePopup(false);
       try {
         Alert.alert('Error', 'Hubo un problema al eliminar el Gig');
-      } catch (e) {
+      } catch {
         window.alert('Hubo un problema al eliminar el Gig');
       }
     }

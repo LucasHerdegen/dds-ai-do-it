@@ -42,19 +42,29 @@ const seedData = async () => {
         );
         await usuariosRepository.guardar(freelancer);
 
-        for (let i = 1; i <= 15; i++) {
+        const cliente = new Usuario(
+            'Juan', 
+            'Cliente', 
+            'cliente@test.com', 
+            hash, 
+            'cliente'
+        );
+        await usuariosRepository.guardar(cliente);
+
+        for (let i = 1; i <= 30; i++) {
+            const categoriaActual = categorias[i % categorias.length] || catDev;
             const paquete = new Paquete(`Paquete ${i}`, `Descripción del paquete ${i}`, i * 10, i);
             const gig = new Gig(
                 `Servicio de Prueba ${i}`,
                 `Descripción detallada para el servicio de prueba número ${i}. Este gig fue generado automáticamente para probar la paginación.`,
-                catDev,
+                categoriaActual,
                 [paquete],
                 ['https://picsum.photos/400/300?random=' + i],
                 freelancer
             );
             await gigsRepository.guardar(gig);
         }
-        console.log('✅ Seed data inserted: freelancer@test.com / password123 with 15 Gigs.');
+        console.log('✅ Seed data inserted: freelancer@test.com and cliente@test.com / password123 with 30 Gigs.');
     } catch (error) {
         console.error('Error seeding data:', error);
     }

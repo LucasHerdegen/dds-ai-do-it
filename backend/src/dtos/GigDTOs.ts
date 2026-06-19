@@ -6,7 +6,9 @@ export const BuscarGigsQuerySchema = z.object({
 	ordenarPor: z.enum(['precio', 'puntaje', 'fechaPublicacion']).optional(),
 	ordenDireccion: z.enum(['asc', 'desc']).optional().default('desc'),
 	page: z.coerce.number().int().positive().optional().default(1),
-	limit: z.coerce.number().int().positive().max(50).optional().default(10)
+	limit: z.coerce.number().int().positive().max(50).optional().default(10),
+	precioMin: z.coerce.number().min(0).optional(),
+	precioMax: z.coerce.number().min(0).optional()
 });
 
 export const BuscarGigsSchema = z.object({

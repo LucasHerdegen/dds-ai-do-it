@@ -25,12 +25,20 @@ export interface Paquete
 export interface Gig
 {
 	id: string;
-	vendedorId: string;
-	titulo: string;
+	nombre: string;
 	descripcion: string;
-	categoria: Categoria;
-	paquetes: Paquete[];
-	imagenes: string[];
+	categoria: {
+		id: string;
+		nombre: string;
+	};
+	precioDesde: number;
+	multimedia: string[];
+	vendedor: {
+		id: string;
+		nombre: string;
+	};
+	puntajePromedio: number;
+	fechaPublicacion: string;
 }
 
 export interface Opinion

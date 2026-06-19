@@ -43,6 +43,13 @@ export class GigsService implements IGigsService
 			);
 		}
 
+		if (queryDTO.precioMin !== undefined || queryDTO.precioMax !== undefined)
+		{
+			const min = queryDTO.precioMin ?? 0;
+			const max = queryDTO.precioMax ?? Number.MAX_SAFE_INTEGER;
+			gigs = gigs.filter(gig => gig.precioEstaEntre(min, max));
+		}
+
 		let gigsDTOs = await Promise.all(gigs.map(gig => this.mapToDTO(gig)));
 
 		if (ordenarPor)
