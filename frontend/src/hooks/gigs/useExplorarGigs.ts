@@ -67,7 +67,7 @@ export function useExplorarGigs()
 	{
 		// eslint-disable-next-line react-hooks/set-state-in-effect
 		fetchGigs(1);
-	}, [categoriaId, ordenarPor, ordenDireccion, fetchGigs]);
+	}, [categoriaId, ordenarPor, ordenDireccion, precioMin, precioMax, fetchGigs]);
 
 	useEffect(() =>
 	{

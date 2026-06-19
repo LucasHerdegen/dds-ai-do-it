@@ -62,6 +62,12 @@ const seedData = async () => {
                 ['https://picsum.photos/400/300?random=' + i],
                 freelancer
             );
+            
+            // Set date to (i) days ago so that ordering by date can be tested
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            gig.fechaPublicacion = date;
+            
             await gigsRepository.guardar(gig);
         }
         console.log('✅ Seed data inserted: freelancer@test.com and cliente@test.com / password123 with 30 Gigs.');
