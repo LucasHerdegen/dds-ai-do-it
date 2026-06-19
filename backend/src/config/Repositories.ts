@@ -5,6 +5,9 @@ import { InMemoryOpinionesRepository } from '../repositories/InMemoryOpinionesRe
 import { InMemoryPedidosRepository } from '../repositories/InMemoryPedidosRepository';
 import { InMemoryUsuariosRepository } from '../repositories/InMemoryUsuariosRepository';
 import { InMemoryMensajesRepository } from '../repositories/InMemoryMensajesRepository';
+import { Usuario } from '../domain/Usuario';
+import { Gig } from '../domain/Gig';
+import { Paquete } from '../domain/Paquete';
 
 export const usuariosRepository = new InMemoryUsuariosRepository();
 export const gigsRepository = new InMemoryGigsRepository();
@@ -13,3 +16,44 @@ export const opinionesRepository = new InMemoryOpinionesRepository();
 export const pedidosRepository = new InMemoryPedidosRepository();
 export const cambiosEstadoRepository = new InMemoryCambiosEstadoRepository();
 export const mensajesRepository = new InMemoryMensajesRepository();
+
+import bcrypt from 'bcryptjs';
+
+// SEED DATA FOR TESTING PAGINATION
+const seedData = async () => {
+    try {
+        const categorias = await categoriasRepository.buscarTodas();
+        const catDev = categorias[0];
+
+        const salt = await bcrypt.genSalt(10);
+        const hash = await bcrypt.hash('password123', salt);
+
+        const freelancer = new Usuario(
+            'Lucas', 
+            'Freelancer', 
+            'freelancer@test.com', 
+            hash, 
+            'freelancer'
+        );
+        await usuariosRepository.guardar(freelancer);
+
+        for (let i = 1; i <= 15; i++) {
+            const paquete = new Paquete(`Paquete ${i}`, `Descripción del paquete ${i}`, i * 10, i);
+            const gig = new Gig(
+                `Servicio de Prueba ${i}`,
+                `Descripción detallada para el servicio de prueba número ${i}. Este gig fue generado automáticamente para probar la paginación.`,
+                catDev,
+                [paquete],
+                ['https://picsum.photos/400/300?random=' + i],
+                freelancer
+            );
+            await gigsRepository.guardar(gig);
+        }
+        console.log('✅ Seed data inserted: freelancer@test.com / password123 with 15 Gigs.');
+    } catch (error) {
+        console.error('Error seeding data:', error);
+    }
+};
+
+seedData();
+

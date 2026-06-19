@@ -63,7 +63,7 @@ export const apiClient = async <T = any>(endpoint: string, options: RequestOptio
 		return responseData as T;
 	} catch (error)
 	{
-		console.error(`[API Error] ${options.method || 'GET'} ${url}:`, error);
+		console.warn(`[API Error] ${options.method || 'GET'} ${url}:`, error.message || error);
 		throw error;
 	}
 };

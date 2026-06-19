@@ -44,10 +44,10 @@ export const PaqueteCreateSchema = z.object({
 export const CrearGigBodySchema = z.object({
 	nombre: z.string().min(1, 'El nombre es requerido'),
 	descripcion: z.string().min(1, 'La descripción es requerida'),
-	categoriaId: z.uuid('ID de categoría inválido'),
+	categoriaId: z.string().min(1, 'ID de categoría inválido'),
 	paquetes: z.array(PaqueteCreateSchema).min(1, 'Debe haber al menos un paquete'),
-	multimedia: z.array(z.string().url('URL multimedia inválida')).min(1, 'Debe haber al menos un recurso multimedia'),
-	vendedorId: z.uuid('ID de vendedor inválido')
+	multimedia: z.array(z.string().url('URL multimedia inválida')).optional().default([]),
+	vendedorId: z.string().min(1, 'ID de vendedor inválido')
 });
 
 export const CrearGigSchema = z.object({
@@ -57,10 +57,9 @@ export const CrearGigSchema = z.object({
 export const ActualizarGigBodySchema = z.object({
 	nombre: z.string().min(1, 'El nombre es requerido').optional(),
 	descripcion: z.string().min(1, 'La descripción es requerida').optional(),
-	categoriaId: z.uuid('ID de categoría inválido').optional(),
+	categoriaId: z.string().min(1, 'ID de categoría inválido').optional(),
 	paquetes: z.array(PaqueteCreateSchema).min(1, 'Debe haber al menos un paquete').optional(),
-	multimedia: z.array(z.string().url('URL multimedia inválida')).min(1, 'Debe haber al menos un recurso multimedia')
-		.optional()
+	multimedia: z.array(z.string().url('URL multimedia inválida')).optional()
 });
 
 export const ActualizarGigSchema = z.object({
@@ -78,8 +77,12 @@ export const EliminarGigSchema = z.object({
 
 export const BuscarMisGigsSchema = z.object({
 	params: z.object({
-		vendedorId: z.uuid('ID de vendedor inválido')
-	})
+		vendedorId: z.string().min(1, 'ID de vendedor inválido')
+	}),
+	query: z.object({
+		page: z.coerce.number().int().positive().optional().default(1),
+		limit: z.coerce.number().int().positive().max(50).optional().default(10)
+	}).optional().default({ page: 1, limit: 10 })
 });
 
 export const ObtenerOpinionesGigSchema = z.object({
