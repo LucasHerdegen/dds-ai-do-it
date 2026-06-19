@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 import '../global.css';
 
+import { NavBar } from '@/src/components/ui/NavBar';
 import { ToastProvider } from '@/src/components/ui/Toast';
 import { useColorScheme } from '@/src/components/useColorScheme';
 import { useProtectedRoute } from '@/src/hooks/useProtectedRoute';
@@ -47,9 +48,7 @@ export default function RootLayout()
 					const user: Usuario = JSON.parse(userStr);
 					login(token, user);
 				} else
-				{
 					logout();
-				}
 			} catch (e)
 			{
 				console.error('Error recovering session', e);
@@ -57,7 +56,7 @@ export default function RootLayout()
 			}
 		}
 		checkSession();
-	}, []);
+	}, [login, logout]);
 
 	// Expo Router uses Error Boundaries to catch errors in the navigation tree.
 	useEffect(() =>
@@ -80,8 +79,6 @@ export default function RootLayout()
 
 	return <RootLayoutNav />;
 }
-
-import { NavBar } from '@/src/components/ui/NavBar';
 
 function RootLayoutNav()
 {

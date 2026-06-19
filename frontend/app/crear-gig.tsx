@@ -31,7 +31,7 @@ export default function CrearGigScreen()
 	const [showConfirmPopup, setShowConfirmPopup] = useState(false);
 	const [formData, setFormData] = useState<CrearGigForm | null>(null);
 
-	const { control, handleSubmit, formState: { errors }, setValue, watch } = useForm<CrearGigForm>({
+	const { control, handleSubmit, formState: { errors }, setValue } = useForm<CrearGigForm>({
 		resolver: zodResolver(crearGigSchema) as any,
 		defaultValues: {
 			nombre: '',

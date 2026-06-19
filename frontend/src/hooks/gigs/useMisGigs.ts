@@ -11,7 +11,7 @@ export function useMisGigs() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  const fetchGigs = async (pageNumber: number) => {
+  const fetchGigs = useCallback(async (pageNumber: number) => {
     if (!usuario?.id) return;
     try {
       setLoading(true);
@@ -24,12 +24,12 @@ export function useMisGigs() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [usuario]);
 
   useFocusEffect(
     useCallback(() => {
       fetchGigs(1);
-    }, [usuario?.id])
+    }, [fetchGigs])
   );
 
   return {

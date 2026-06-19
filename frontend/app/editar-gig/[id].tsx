@@ -44,7 +44,7 @@ export default function EditarGigScreen()
 	const [showConfirmPopup, setShowConfirmPopup] = useState(false);
 	const [formData, setFormData] = useState<EditarGigForm | null>(null);
 
-	const { control, handleSubmit, formState: { errors }, setValue, watch } = useForm<EditarGigForm>({
+	const { control, handleSubmit, formState: { errors }, setValue } = useForm<EditarGigForm>({
 		resolver: zodResolver(editarGigSchema) as any,
 		defaultValues: {
 			nombre: gig?.nombre || '',
@@ -87,17 +87,17 @@ export default function EditarGigScreen()
 				try
 				{
 					Alert.alert('¡Éxito!', 'Tu Gig ha sido actualizado');
-				} catch (e)
+				} catch
 				{
 					window.alert('¡Éxito! Tu Gig ha sido actualizado');
 				}
 			});
-		} catch (error)
+		} catch
 		{
 			try
 			{
 				Alert.alert('Error', 'Hubo un problema al actualizar el Gig');
-			} catch (e)
+			} catch
 			{
 				window.alert('Hubo un problema al actualizar el Gig');
 			}

@@ -21,6 +21,33 @@ interface FiltersModalProps {
 	}) => void;
 }
 
+const SortOption = ({ 
+	label, 
+	field, 
+	direction,
+	ordenarPor,
+	ordenDireccion,
+	onSelect
+}: { 
+	label: string, 
+	field: 'precio' | 'fechaPublicacion' | 'puntaje' | undefined, 
+	direction: 'asc' | 'desc',
+	ordenarPor: 'precio' | 'fechaPublicacion' | 'puntaje' | undefined,
+	ordenDireccion: 'asc' | 'desc',
+	onSelect: (field: 'precio' | 'fechaPublicacion' | 'puntaje' | undefined, direction: 'asc' | 'desc') => void
+}) => {
+	const isSelected = ordenarPor === field && ordenDireccion === direction;
+	return (
+		<Pressable 
+			onPress={() => onSelect(field, direction)}
+			className={`py-3 px-4 rounded-xl border mb-2 flex-row justify-between items-center ${isSelected ? 'border-primary bg-primary/10' : 'border-border bg-surface'}`}
+		>
+			<Typography variant="body" className={isSelected ? 'text-primary font-bold' : 'text-text'}>{label}</Typography>
+			{isSelected && <Ionicons name="checkmark-circle" size={20} color="#76D743" />}
+		</Pressable>
+	);
+};
+
 export function FiltersModal({
 	visible,
 	onClose,
@@ -39,6 +66,7 @@ export function FiltersModal({
 	// Reset local state when opened
 	useEffect(() => {
 		if (visible) {
+			// eslint-disable-next-line react-hooks/set-state-in-effect
 			setOrdenarPor(currentOrdenarPor);
 			setOrdenDireccion(currentOrdenDireccion);
 			setMinPrice(currentPrecioMin ? String(currentPrecioMin) : '');
@@ -58,17 +86,9 @@ export function FiltersModal({
 		});
 	};
 
-	const SortOption = ({ label, field, direction }: { label: string, field: 'precio' | 'fechaPublicacion' | 'puntaje' | undefined, direction: 'asc' | 'desc' }) => {
-		const isSelected = ordenarPor === field && ordenDireccion === direction;
-		return (
-			<Pressable 
-				onPress={() => { setOrdenarPor(field); setOrdenDireccion(direction); }}
-				className={`py-3 px-4 rounded-xl border mb-2 flex-row justify-between items-center ${isSelected ? 'border-primary bg-primary/10' : 'border-border bg-surface'}`}
-			>
-				<Typography variant="body" className={isSelected ? 'text-primary font-bold' : 'text-text'}>{label}</Typography>
-				{isSelected && <Ionicons name="checkmark-circle" size={20} color="#76D743" />}
-			</Pressable>
-		);
+	const handleSelectSort = (field: 'precio' | 'fechaPublicacion' | 'puntaje' | undefined, direction: 'asc' | 'desc') => {
+		setOrdenarPor(field);
+		setOrdenDireccion(direction);
 	};
 
 	return (
@@ -121,11 +141,11 @@ export function FiltersModal({
 
 						<Typography variant="h3" className="mb-4 text-text-muted">Ordenar Por</Typography>
 						
-						<SortOption label="Más Recientes" field="fechaPublicacion" direction="desc" />
-						<SortOption label="Más Antiguos" field="fechaPublicacion" direction="asc" />
-						<SortOption label="Precio: Menor a Mayor" field="precio" direction="asc" />
-						<SortOption label="Precio: Mayor a Menor" field="precio" direction="desc" />
-						<SortOption label="Relevancia" field={undefined} direction="desc" />
+						<SortOption label="Más Recientes" field="fechaPublicacion" direction="desc" ordenarPor={ordenarPor} ordenDireccion={ordenDireccion} onSelect={handleSelectSort} />
+						<SortOption label="Más Antiguos" field="fechaPublicacion" direction="asc" ordenarPor={ordenarPor} ordenDireccion={ordenDireccion} onSelect={handleSelectSort} />
+						<SortOption label="Precio: Menor a Mayor" field="precio" direction="asc" ordenarPor={ordenarPor} ordenDireccion={ordenDireccion} onSelect={handleSelectSort} />
+						<SortOption label="Precio: Mayor a Menor" field="precio" direction="desc" ordenarPor={ordenarPor} ordenDireccion={ordenDireccion} onSelect={handleSelectSort} />
+						<SortOption label="Relevancia" field={undefined} direction="desc" ordenarPor={ordenarPor} ordenDireccion={ordenDireccion} onSelect={handleSelectSort} />
 						
 						<View className="h-20" />
 					</ScrollView>

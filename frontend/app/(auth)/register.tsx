@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Controller } from 'react-hook-form';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
