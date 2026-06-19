@@ -48,6 +48,8 @@ export class GigsService
 		categoriaId?: string;
 		ordenarPor?: string;
 		ordenDireccion?: string;
+		precioMin?: number;
+		precioMax?: number;
 		page?: number;
 		limit?: number;
 	} = {}): Promise<PaginatedResponse<Gig>>
@@ -57,6 +59,8 @@ export class GigsService
 		if (params.categoriaId) queryParams.append('categoriaId', params.categoriaId);
 		if (params.ordenarPor) queryParams.append('ordenarPor', params.ordenarPor);
 		if (params.ordenDireccion) queryParams.append('ordenDireccion', params.ordenDireccion);
+		if (params.precioMin !== undefined) queryParams.append('precioMin', String(params.precioMin));
+		if (params.precioMax !== undefined) queryParams.append('precioMax', String(params.precioMax));
 		if (params.page) queryParams.append('page', String(params.page));
 		if (params.limit) queryParams.append('limit', String(params.limit));
 
