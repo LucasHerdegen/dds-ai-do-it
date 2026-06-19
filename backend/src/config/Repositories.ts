@@ -25,6 +25,11 @@ const seedData = async () => {
         const categorias = await categoriasRepository.buscarTodas();
         const catDev = categorias[0];
 
+        if (!catDev) {
+            console.warn('⚠️ No categories found, skipping gig seed data.');
+            return;
+        }
+
         const salt = await bcrypt.genSalt(10);
         const hash = await bcrypt.hash('password123', salt);
 
