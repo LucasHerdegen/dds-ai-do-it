@@ -100,12 +100,14 @@ export class GigsService implements IGigsService
 		const opiniones = await this.opinionesRepository.buscarPorGig(gigId);
 
 		const opinionesDTO = opiniones.map(opinion => ({
+			id: opinion.getId(),
 			cliente: {
 				id: opinion.getCliente().getId(),
 				nombre: `${opinion.getCliente().getNombre()} ${opinion.getCliente().getApellido()}`.trim()
 			},
 			detalle: opinion.getDetalle(),
-			puntuacion: opinion.getPuntuacion()
+			puntuacion: opinion.getPuntuacion(),
+			fechaCreacion: opinion.getFechaCreacion().toISOString()
 		}));
 
 		return paginateArray(opinionesDTO, page, limit);

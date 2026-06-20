@@ -106,12 +106,14 @@ export const ObtenerOpinionesGigSchema = z.object({
 
 export interface OpinionResponseDTO
 {
+	id: string;
 	cliente: {
 		id: string;
 		nombre: string;
 	};
 	detalle: string;
 	puntuacion: number;
+	fechaCreacion: string;
 }
 
 export type PaqueteCreateDTO = z.infer<typeof PaqueteCreateSchema>;

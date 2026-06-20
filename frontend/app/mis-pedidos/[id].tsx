@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
@@ -38,7 +38,7 @@ export default function PedidoDetalleScreen()
 	const usuario = useAuthStore(state => state.usuario);
 
 	const [showCalificarPopup, setShowCalificarPopup] = useState(false);
-	const [puntuacion, setPuntuacion] = useState('5');
+	const [puntuacion, setPuntuacion] = useState(5);
 	const [detalle, setDetalle] = useState('');
 	const [showCancelarPopup, setShowCancelarPopup] = useState(false);
 	const [showSuccessPopup, setShowSuccessPopup] = useState(false);
@@ -51,6 +51,17 @@ export default function PedidoDetalleScreen()
 	const onUpdateSuccess = () =>
 	{
 		setShowSuccessPopup(true);
+	};
+
+	const getPuntuacionLabel = (pts: number) => {
+		switch (pts) {
+			case 1: return 'Pésimo';
+			case 2: return 'Mejorable';
+			case 3: return 'Bien';
+			case 4: return 'Muy bien';
+			case 5: return 'Excelente';
+			default: return '';
+		}
 	};
 
 	const pedidoParsed: Pedido | null = pedidoString ? JSON.parse(pedidoString as string) : null;
@@ -89,8 +100,8 @@ export default function PedidoDetalleScreen()
 
 	const handleCalificar = async () =>
 	{
-		const pts = parseInt(puntuacion);
-		if (isNaN(pts) || pts < 1 || pts > 5)
+		const pts = puntuacion;
+		if (pts < 1 || pts > 5)
 		{
 			Alert.alert('Error', 'La puntuación debe ser un número entre 1 y 5.');
 			return;
@@ -243,14 +254,18 @@ export default function PedidoDetalleScreen()
 				title='Calificar Servicio'
 				onClose={() => setShowCalificarPopup(false)}
 			>
-				<View className='mb-4'>
-					<Typography variant='body' className='mb-2'>Puntuación (1 al 5)</Typography>
-					<Input
-						value={puntuacion}
-						onChangeText={setPuntuacion}
-						keyboardType='numeric'
-						placeholder='Ej: 5'
-					/>
+				<View className='mb-6 items-center'>
+					<Typography variant='body' className='mb-3 text-text'>Puntuación</Typography>
+					<View className='flex-row gap-2 mb-2'>
+						{[1, 2, 3, 4, 5].map((star) => (
+							<TouchableOpacity key={star} onPress={() => setPuntuacion(star)}>
+								<Typography variant='h1' className={star <= puntuacion ? 'text-yellow-500' : 'text-gray-300'}>
+									★
+								</Typography>
+							</TouchableOpacity>
+						))}
+					</View>
+					<Typography variant='h3' className='text-primary'>{getPuntuacionLabel(puntuacion)}</Typography>
 				</View>
 				<View className='mb-6'>
 					<Typography variant='body' className='mb-2'>Tu Reseña</Typography>

@@ -1,19 +1,28 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../store/useAuthStore';
 import { Button } from './Button';
 import { Typography } from './Typography';
+import { Popup } from './Popup';
 
 export function NavBar()
 {
 	const router = useRouter();
 	const { isAuthenticated, usuario, logout } = useAuthStore();
+	const [showLogoutPopup, setShowLogoutPopup] = useState(false);
+
+	const confirmLogout = () =>
+	{
+		setShowLogoutPopup(false);
+		logout();
+		router.replace('/(auth)/login' as any);
+	};
 
 	const handleLogout = () =>
 	{
-		logout();
-		router.replace('/(auth)/login' as any);
+		setShowLogoutPopup(true);
 	};
 
 	return (
@@ -54,6 +63,17 @@ export function NavBar()
 						)}
 				</View>
 			</View>
+
+			<Popup
+				isOpen={showLogoutPopup}
+				title="Cerrar Sesión"
+				description="¿Estás seguro de que deseas cerrar sesión?"
+				buttons={[
+					{ text: 'Cancelar', onPress: () => setShowLogoutPopup(false), variant: 'secondary' },
+					{ text: 'Cerrar Sesión', onPress: confirmLogout, danger: true }
+				]}
+				onClose={() => setShowLogoutPopup(false)}
+			/>
 		</SafeAreaView>
 	);
 }

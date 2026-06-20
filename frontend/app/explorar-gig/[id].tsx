@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, ScrollView, View } from 'react-native';
+import { Alert, Image, ScrollView, View, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { Button } from '../../src/components/ui/Button';
@@ -7,25 +7,35 @@ import { Typography } from '../../src/components/ui/Typography';
 import { Popup } from '../../src/components/ui/Popup';
 import { useCrearPedido } from '../../src/hooks/pedidos/useCrearPedido';
 import { Gig } from '../../src/types';
+import { useOpinionesGig } from '../../src/hooks/gigs/useOpinionesGig';
 
 export default function ExplorarGigScreen()
 {
 	const { gig: gigString } = useLocalSearchParams();
 	const router = useRouter();
-	const { crearPedido, loading } = useCrearPedido();
+	const { crearPedido, loading: contratando } = useCrearPedido();
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [showErrorPopup, setShowErrorPopup] = useState(false);
 	const [errorMsg, setErrorMsg] = useState('');
 
-	if (!gigString)
+	const gigParam = gigString as string | undefined;
+	const gig: Gig | null = gigParam ? JSON.parse(gigParam) : null;
+
+	const {
+		opiniones,
+		loading: loadingOpiniones,
+		page,
+		totalPages,
+		loadMore
+	} = useOpinionesGig(gig?.id || '');
+
+	if (!gig)
 		return (
 			<View className='flex-1 justify-center items-center bg-background'>
 				<Typography variant='h3'>No se pudo cargar el Gig</Typography>
 				<Button onPress={() => router.back()} className='mt-4'>Volver</Button>
 			</View>
 		);
-
-	const gig: Gig = JSON.parse(gigString as string);
 	const paqueteInicial = gig.paquetes && gig.paquetes.length > 0 ? gig.paquetes[0] : null;
 
 	const handleContratar = () =>
@@ -124,13 +134,49 @@ export default function ExplorarGigScreen()
 						<Button
 							className='w-full py-4 rounded-xl'
 							onPress={handleContratar}
-							disabled={loading}
+							disabled={contratando}
 						>
-							{loading
+							{contratando
 								? 'Procesando...'
 								: `Continuar ($${paqueteInicial ? paqueteInicial.precio : gig.precioDesde})`}
 						</Button>
 					</View>
+
+					<Typography variant='h3' className='mb-4 text-text'>Valoraciones del servicio</Typography>
+					{opiniones.length === 0 && !loadingOpiniones && (
+						<Typography variant='body' className='text-text-muted mb-6 italic'>
+							Aún no hay valoraciones para este servicio.
+						</Typography>
+					)}
+
+					{opiniones.map((op) => (
+						<View key={op.id} className='bg-surface p-4 rounded-xl border border-border mb-4'>
+							<View className='flex-row items-center justify-between mb-2'>
+								<Typography variant='body' className='font-bold text-text'>{op.cliente.nombre}</Typography>
+								<View className='flex-row items-center'>
+									<Typography variant='body' className='text-yellow-500 font-bold mr-1'>★</Typography>
+									<Typography variant='body' className='text-text-muted font-bold'>{op.puntuacion.toFixed(1)}</Typography>
+								</View>
+							</View>
+							<Typography variant='body' className='text-text mb-2'>{op.detalle}</Typography>
+							<Typography variant='body' className='text-text-muted text-xs'>
+								{new Date(op.fechaCreacion).toLocaleDateString()}
+							</Typography>
+						</View>
+					))}
+
+					{loadingOpiniones && (
+						<View className='py-4 items-center'>
+							<ActivityIndicator size="small" color="#2F5233" />
+						</View>
+					)}
+
+					{page < totalPages && !loadingOpiniones && (
+						<Button onPress={loadMore} variant="secondary" className="mb-6">
+							Cargar más valoraciones
+						</Button>
+					)}
+
 				</View>
 			</ScrollView>
 
