@@ -159,6 +159,19 @@ export default function PedidoDetalleScreen()
 									: pedido.cliente.nombre}
 							</Typography>
 						</View>
+
+						<View className='h-px bg-border/50 w-full my-4' />
+						<Button
+							onPress={() => {
+								const otroId = isCliente ? pedido.vendedor.id : pedido.cliente.id;
+								const otroNombre = isCliente ? pedido.vendedor.nombre : pedido.cliente.nombre;
+								router.push({ pathname: `/chat/${otroId}`, params: { nombre: otroNombre } } as any);
+							}}
+							variant='secondary'
+							className='w-full'
+						>
+							{isCliente ? 'Contactar Vendedor' : 'Contactar Cliente'}
+						</Button>
 					</View>
 
 					{/* ACCIONES */}

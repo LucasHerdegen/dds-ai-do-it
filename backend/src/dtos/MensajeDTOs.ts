@@ -23,3 +23,20 @@ export interface MensajeResponseDTO
 	fechaEnvio: Date;
 	leido: boolean;
 }
+
+export interface ConversacionResponseDTO
+{
+	otroUsuario: {
+		id: string;
+		nombre: string;
+		apellido: string;
+		rol: string;
+	};
+	ultimoMensaje: {
+		contenido: string;
+		fechaEnvio: Date;
+		leido: boolean;
+		emisorId: string;
+	};
+	mensajesNoLeidos: number;
+}

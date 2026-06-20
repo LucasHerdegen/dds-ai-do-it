@@ -22,6 +22,19 @@ export class MensajesController
 		}
 	};
 
+	public obtenerConversaciones = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+	{
+		try
+		{
+			const usuarioId = (req as any).user.id;
+			const conversaciones = await this.mensajesService.obtenerConversaciones(usuarioId);
+			res.status(200).json(conversaciones);
+		} catch (error: any)
+		{
+			next(error);
+		}
+	};
+
 	public marcarComoLeidos = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
 	{
 		try

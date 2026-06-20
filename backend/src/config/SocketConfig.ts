@@ -44,7 +44,9 @@ export class SocketConfig
 	{
 		this.io.on('connection', (socket: Socket) =>
 		{
-			const userId = (socket as any).user.id;
+			const userId = socket.data.user?.id;
+			if (!userId) return;
+
 			this.connectedUsers.set(userId, socket.id);
 			console.log(`Usuario conectado: ${userId} en socket ${socket.id}`);
 

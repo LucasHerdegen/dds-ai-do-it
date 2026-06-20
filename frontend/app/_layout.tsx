@@ -9,6 +9,7 @@ import { NavBar } from '@/src/components/ui/NavBar';
 import { ToastProvider } from '@/src/components/ui/Toast';
 import { useColorScheme } from '@/src/components/useColorScheme';
 import { useProtectedRoute } from '@/src/hooks/useProtectedRoute';
+import { socketService } from '@/src/services/SocketService';
 import { StorageService } from '@/src/services/StorageService';
 import { useAuthStore } from '@/src/store/useAuthStore';
 import { Usuario } from '@/src/types';
@@ -84,6 +85,15 @@ function RootLayoutNav()
 {
 	const colorScheme = useColorScheme();
 	useProtectedRoute();
+	const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+
+	useEffect(() =>
+	{
+		if (isAuthenticated)
+			socketService.connect();
+		else
+			socketService.disconnect();
+	}, [isAuthenticated]);
 
 	return (
 		<ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>

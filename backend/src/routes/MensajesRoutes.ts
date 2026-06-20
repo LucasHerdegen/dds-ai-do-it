@@ -7,6 +7,12 @@ import { validateSchema } from '../middlewares/ValidationMiddleware';
 const mensajesRoutes = Router();
 
 mensajesRoutes.get(
+	'/conversaciones/list',
+	authMiddleware,
+	mensajesController.obtenerConversaciones
+);
+
+mensajesRoutes.get(
 	'/:otroUsuarioId',
 	authMiddleware,
 	validateSchema(ObtenerHistorialMensajesSchema),
