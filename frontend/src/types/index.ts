@@ -19,7 +19,7 @@ export interface Paquete
 	nombre: string;
 	descripcion: string;
 	precio: number;
-	tiempoEntregaDias: number;
+	diasEntrega: number;
 }
 
 export interface Gig
@@ -39,6 +39,7 @@ export interface Gig
 	};
 	puntajePromedio: number;
 	fechaPublicacion: string;
+	paquetes?: Paquete[];
 }
 
 export interface Opinion
@@ -54,10 +55,35 @@ export interface Opinion
 export interface Pedido
 {
 	id: string;
-	gigId: string;
-	paqueteId: string;
-	compradorId: string;
-	vendedorId: string;
-	estado: 'PENDIENTE' | 'EN_PROGRESO' | 'ENTREGADO' | 'CANCELADO';
+	cliente: {
+		id: string;
+		nombre: string;
+	};
+	gig: {
+		id: string;
+		nombre: string;
+	};
+	vendedor: {
+		id: string;
+		nombre: string;
+	};
+	paquete: {
+		id: string;
+		nombre: string;
+	};
+	total: number;
+	estado: 'PENDIENTE' | 'CONFIRMADO' | 'EN_REVISION' | 'ENTREGADO' | 'CANCELADO';
+	puntuacion: number;
+}
+
+export interface HistorialPedido
+{
+	id: string;
+	pedidoId: string;
+	estado: 'PENDIENTE' | 'CONFIRMADO' | 'EN_REVISION' | 'ENTREGADO' | 'CANCELADO';
+	quien: {
+		id: string;
+		nombre: string;
+	};
 	fechaCreacion: string;
 }

@@ -107,9 +107,22 @@ export function FiltersModal({
 
 					<View className="flex-row items-center justify-between px-6 pb-4 border-b border-border">
 						<Typography variant="h2">Filtros</Typography>
-						<Pressable onPress={onClose} className="p-2 -mr-2">
-							<Ionicons name="close" size={24} color="#0F172A" />
-						</Pressable>
+						<View className="flex-row items-center">
+							<Pressable 
+								onPress={() => {
+									setOrdenarPor(undefined);
+									setOrdenDireccion('desc');
+									setMinPrice('');
+									setMaxPrice('');
+								}} 
+								className="mr-4"
+							>
+								<Typography variant="body" className="text-primary font-bold text-sm">Limpiar</Typography>
+							</Pressable>
+							<Pressable onPress={onClose} className="p-2 -mr-2">
+								<Ionicons name="close" size={24} color="#0F172A" />
+							</Pressable>
+						</View>
 					</View>
 
 					<ScrollView className="flex-1 px-6 pt-4">

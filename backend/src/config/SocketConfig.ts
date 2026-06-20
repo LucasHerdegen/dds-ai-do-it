@@ -30,8 +30,8 @@ export class SocketConfig
 
 			try
 			{
-				const payload = jwt.verify(token, JWT_SECRET) as { id: string; role?: string; };
-				(socket as any).user = payload;
+				const payload = jwt.verify(token, JWT_SECRET) as { id: string; rol?: string; };
+				socket.data.user = payload;
 				next();
 			} catch (err)
 			{

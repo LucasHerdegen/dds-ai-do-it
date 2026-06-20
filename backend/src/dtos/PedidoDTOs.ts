@@ -68,6 +68,10 @@ export interface PedidoResponseDTO
 		id: string;
 		nombre: string;
 	};
+	vendedor: {
+		id: string;
+		nombre: string;
+	};
 	paquete: {
 		id: string;
 		nombre: string;

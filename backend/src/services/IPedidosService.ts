@@ -10,6 +10,7 @@ export interface IPedidosService
 	obtenerPedidosDeUsuario(
 		usuarioId: string,
 		rol: 'cliente' | 'freelancer',
+		estado?: string,
 		page?: number,
 		limit?: number
 	): Promise<PaginatedResponse<PedidoResponseDTO>>;

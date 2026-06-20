@@ -43,12 +43,13 @@ export class PedidosController
 		try
 		{
 			const usuarioId = (req as any).user.id;
-			const rol = (req as any).user.role === 'freelancer' ? 'freelancer' : 'cliente';
-			const { page, limit } = req.query as any;
+			const rol = (req as any).user.rol === 'freelancer' ? 'freelancer' : 'cliente';
+			const { page, limit, estado } = req.query as any;
 
 			const pedidos = await this.pedidosService.obtenerPedidosDeUsuario(
 				usuarioId,
 				rol,
+				estado,
 				Number(page),
 				Number(limit)
 			);
@@ -65,7 +66,7 @@ export class PedidosController
 		try
 		{
 			const usuarioId = (req as any).user.id;
-			const rol = (req as any).user.role === 'freelancer' ? 'freelancer' : 'cliente';
+			const rol = (req as any).user.rol === 'freelancer' ? 'freelancer' : 'cliente';
 			const id = req.params.id as string;
 			const { estado } = req.body;
 

@@ -20,7 +20,14 @@ export class GigMapper
 				nombre: gig.getVendedor().getNombre() + ' ' + gig.getVendedor().getApellido()
 			},
 			puntajePromedio,
-			fechaPublicacion: gig.getFechaPublicacion().toISOString()
+			fechaPublicacion: gig.getFechaPublicacion().toISOString(),
+			paquetes: gig.getPaquetes().map(p => ({
+				id: p.getId(),
+				nombre: p.getNombre(),
+				descripcion: p.getDescripcion(),
+				precio: p.getPrecio(),
+				diasEntrega: p.getDiasEntrega()
+			}))
 		};
 	}
 }
