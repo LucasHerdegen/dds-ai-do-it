@@ -1,5 +1,5 @@
 import { apiClient } from '../api/apiClient';
-import { Categoria, Gig } from '../types';
+import { Categoria, Gig, Opinion } from '../types';
 
 export interface PaginatedResponse<T>
 {
@@ -96,5 +96,10 @@ export class GigsService
 		return apiClient<void>(`/gigs/${id}`, {
 			method: 'DELETE'
 		});
+	}
+
+	static async obtenerOpinionesDeGig(gigId: string, page: number = 1, limit: number = 10): Promise<PaginatedResponse<Opinion>>
+	{
+		return apiClient<PaginatedResponse<Opinion>>(`/gigs/${gigId}/opiniones?page=${page}&limit=${limit}`);
 	}
 }

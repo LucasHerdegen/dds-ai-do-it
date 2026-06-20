@@ -45,11 +45,13 @@ export interface Gig
 export interface Opinion
 {
 	id: string;
-	gigId: string;
-	compradorId: string;
-	calificacion: number;
-	comentario: string;
-	fecha: string;
+	cliente: {
+		id: string;
+		nombre: string;
+	};
+	detalle: string;
+	puntuacion: number;
+	fechaCreacion: string;
 }
 
 export interface Pedido
