@@ -1,14 +1,21 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
 import { Button } from '../../src/components/ui/Button';
 import { Typography } from '../../src/components/ui/Typography';
+import { Popup } from '../../src/components/ui/Popup';
+import { useCrearPedido } from '../../src/hooks/pedidos/useCrearPedido';
 import { Gig } from '../../src/types';
 
 export default function ExplorarGigScreen()
 {
 	const { gig: gigString } = useLocalSearchParams();
 	const router = useRouter();
+	const { crearPedido, loading } = useCrearPedido();
+	const [showConfirm, setShowConfirm] = useState(false);
+	const [showErrorPopup, setShowErrorPopup] = useState(false);
+	const [errorMsg, setErrorMsg] = useState('');
 
 	if (!gigString)
 		return (
@@ -19,20 +26,31 @@ export default function ExplorarGigScreen()
 		);
 
 	const gig: Gig = JSON.parse(gigString as string);
+	const paqueteInicial = gig.paquetes && gig.paquetes.length > 0 ? gig.paquetes[0] : null;
 
 	const handleContratar = () =>
 	{
+		if (!paqueteInicial)
+		{
+			Alert.alert('Error', 'Este servicio no tiene paquetes disponibles.');
+			return;
+		}
+		setShowConfirm(true);
+	};
+
+	const confirmContratar = async () =>
+	{
 		try
 		{
-			Alert.alert(
-				'Próximamente',
-				'La funcionalidad de crear Pedidos aún no está implementada. ¡Pronto podrás contratar este servicio!'
-			);
-		} catch (e)
+			await crearPedido(gig.id, paqueteInicial!.id);
+			setShowConfirm(false);
+			Alert.alert('¡Éxito!', 'Tu pedido ha sido creado correctamente.');
+		} catch (error: any)
 		{
-			window.alert(
-				`La funcionalidad de crear Pedidos aún no está implementada. ¡Pronto podrás contratar este servicio! + ${e}`
-			);
+			setShowConfirm(false);
+			const errorText = error.response?.data?.message || error.message || 'Hubo un problema al crear tu pedido.';
+			setErrorMsg(errorText);
+			setShowErrorPopup(true);
 		}
 	};
 
@@ -93,7 +111,9 @@ export default function ExplorarGigScreen()
 
 						<View className='flex-row items-center justify-between mb-4 pb-4 border-b border-border/50'>
 							<Typography variant='body' className='text-text font-medium text-lg'>Precio Base</Typography>
-							<Typography variant='h2' className='text-primary text-2xl'>${gig.precioDesde}</Typography>
+							<Typography variant='h2' className='text-primary text-2xl'>
+								${paqueteInicial ? paqueteInicial.precio : gig.precioDesde}
+							</Typography>
 						</View>
 
 						<Typography variant='body' className='text-text-muted mb-6'>
@@ -104,12 +124,36 @@ export default function ExplorarGigScreen()
 						<Button
 							className='w-full py-4 rounded-xl'
 							onPress={handleContratar}
+							disabled={loading}
 						>
-							{`Continuar ($${gig.precioDesde})`}
+							{loading
+								? 'Procesando...'
+								: `Continuar ($${paqueteInicial ? paqueteInicial.precio : gig.precioDesde})`}
 						</Button>
 					</View>
 				</View>
 			</ScrollView>
+
+			<Popup
+				isOpen={showConfirm}
+				title='Confirmar Pedido'
+				description={`¿Estás seguro de que deseas contratar el paquete "${paqueteInicial?.nombre}" por $${paqueteInicial?.precio}?`}
+				buttons={[
+					{ text: 'Cancelar', onPress: () => setShowConfirm(false), variant: 'secondary' },
+					{ text: 'Confirmar', onPress: confirmContratar }
+				]}
+				onClose={() => setShowConfirm(false)}
+			/>
+
+			<Popup
+				isOpen={showErrorPopup}
+				title='Error al Contratar'
+				description={errorMsg}
+				buttons={[
+					{ text: 'Entendido', onPress: () => setShowErrorPopup(false) }
+				]}
+				onClose={() => setShowErrorPopup(false)}
+			/>
 		</SafeAreaView>
 	);
 }

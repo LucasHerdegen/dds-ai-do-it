@@ -34,6 +34,13 @@ export interface GigResponseDTO
 	};
 	puntajePromedio: number;
 	fechaPublicacion: string;
+	paquetes: {
+		id: string;
+		nombre: string;
+		descripcion: string;
+		precio: number;
+		diasEntrega: number;
+	}[];
 }
 
 export const PaqueteCreateSchema = z.object({

@@ -15,6 +15,10 @@ export class PedidoMapper
 				id: pedido.getGig().getId(),
 				nombre: pedido.getGig().getNombre()
 			},
+			vendedor: {
+				id: pedido.getGig().getVendedor().getId(),
+				nombre: `${pedido.getGig().getVendedor().getNombre()} ${pedido.getGig().getVendedor().getApellido()}`.trim()
+			},
 			paquete: {
 				id: pedido.getPaquete().getId(),
 				nombre: pedido.getPaquete().getNombre()

@@ -54,9 +54,9 @@ export default function TabLayout()
 				name='mis-pedidos'
 				options={{
 					title: 'Pedidos',
-					href: isAuthenticated && usuario?.rol === 'cliente' ? '/(tabs)/mis-pedidos' : null,
+					href: isAuthenticated ? '/(tabs)/mis-pedidos' : null,
 					tabBarIcon: ({ color }) => (
-						<SymbolView name={{ ios: 'cart.fill', android: 'cart', web: 'cart' }} tintColor={color} size={28} />
+						<SymbolView name={{ ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' } as any} tintColor={color} size={28} />
 					)
 				}}
 			/>
@@ -66,7 +66,7 @@ export default function TabLayout()
 					title: 'Gigs',
 					href: isAuthenticated && usuario?.rol === 'freelancer' ? '/(tabs)/mis-gigs' : null,
 					tabBarIcon: ({ color }) => (
-						<SymbolView name={{ ios: 'briefcase.fill', android: 'briefcase', web: 'briefcase' }} tintColor={color} size={28} />
+						<SymbolView name={{ ios: 'briefcase.fill', android: 'work', web: 'work' } as any} tintColor={color} size={28} />
 					)
 				}}
 			/>

@@ -193,9 +193,10 @@ describe('PedidosService Unit Tests', () =>
 
 		const pedido1 = await pedidosService.crearPedido(cliente.getId(), gig.getId(), paquete.getId());
 
-		const gig2 = new Gig('Otro Gig', 'Desc', categoria, [paquete], [], freelancer);
+		const paquete2 = new Paquete('Pro', 'Desc', 200, 10);
+		const gig2 = new Gig('Otro Gig', 'Desc', categoria, [paquete2], [], freelancer);
 		mockGigRepo.buscarPorId.mockResolvedValue(gig2);
-		const pedido2 = await pedidosService.crearPedido(cliente.getId(), gig2.getId(), paquete.getId());
+		const pedido2 = await pedidosService.crearPedido(cliente.getId(), gig2.getId(), paquete2.getId());
 
 		mockGigRepo.buscarPorId.mockResolvedValue(gig);
 		const pedidosDelGig = await pedidosService.obtenerPedidosPorGig(gig.getId(), freelancer.getId());

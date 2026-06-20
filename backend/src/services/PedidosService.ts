@@ -40,6 +40,15 @@ export class PedidosService implements IPedidosService
 		const paquete = gig.getPaquetes().find(p => p.getId() === paqueteId);
 		if (!paquete) throw new NotFoundError('Paquete no encontrado en el gig');
 
+		const pedidosExistentes = await this.pedidosRepository.buscarPorCliente(clienteId);
+		const yaComprado = pedidosExistentes.some(
+			p => p.getPaquete().getId() === paqueteId && 
+			(p.getEstado() === EstadoPedido.PENDIENTE || p.getEstado() === EstadoPedido.CONFIRMADO || p.getEstado() === EstadoPedido.EN_REVISION)
+		);
+		if (yaComprado) {
+			throw new ValidationError('Ya tienes un pedido activo para este paquete');
+		}
+
 		const pedido = new Pedido(cliente, gig, paquete);
 		await this.pedidosRepository.guardar(pedido);
 
@@ -74,13 +83,18 @@ export class PedidosService implements IPedidosService
 	public obtenerPedidosDeUsuario = async (
 		usuarioId: string,
 		rol: 'cliente' | 'freelancer',
+		estado?: string,
 		page: number = 1,
 		limit: number = 10
 	): Promise<PaginatedResponse<PedidoResponseDTO>> =>
 	{
-		const pedidos = rol === 'cliente'
+		let pedidos = rol === 'cliente'
 			? await this.pedidosRepository.buscarPorCliente(usuarioId)
 			: await this.pedidosRepository.buscarPorFreelancer(usuarioId);
+
+		if (estado) {
+			pedidos = pedidos.filter(p => p.getEstado() === estado);
+		}
 
 		const pedidosDTO = pedidos.map(PedidoMapper.toDTO);
 		return paginateArray(pedidosDTO, page, limit);
