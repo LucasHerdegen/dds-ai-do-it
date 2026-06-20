@@ -54,6 +54,33 @@ export interface Opinion
 	fechaCreacion: string;
 }
 
+export interface Mensaje
+{
+	id: string;
+	emisorId: string;
+	receptorId: string;
+	contenido: string;
+	fechaEnvio: string;
+	leido: boolean;
+}
+
+export interface Conversacion
+{
+	otroUsuario: {
+		id: string;
+		nombre: string;
+		apellido: string;
+		rol: string;
+	};
+	ultimoMensaje: {
+		contenido: string;
+		fechaEnvio: string;
+		leido: boolean;
+		emisorId: string;
+	};
+	mensajesNoLeidos: number;
+}
+
 export interface Pedido
 {
 	id: string;

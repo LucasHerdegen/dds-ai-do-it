@@ -1,7 +1,7 @@
 import { NotFoundError } from '../domain/errors/NotFoundError';
 import { Mensaje } from '../domain/Mensaje';
 import { paginateArray, type PaginatedResponse } from '../dtos/CommonDTOs';
-import type { MensajeResponseDTO } from '../dtos/MensajeDTOs';
+import type { ConversacionResponseDTO, MensajeResponseDTO } from '../dtos/MensajeDTOs';
 import { MensajeMapper } from '../mappers/MensajeMapper';
 import type { IMensajesRepository } from '../repositories/IMensajesRepository';
 import type { IUsuariosRepository } from '../repositories/IUsuariosRepository';
@@ -25,6 +25,35 @@ export class MensajesService implements IMensajesService
 		const mensajes = await this.mensajesRepository.buscarEntreUsuarios(usuario1Id, usuario2Id);
 		const dtos = mensajes.map(MensajeMapper.toDTO);
 		return paginateArray(dtos, page, limit);
+	};
+
+	public obtenerConversaciones = async (usuarioId: string): Promise<ConversacionResponseDTO[]> =>
+	{
+		const conversaciones = await this.mensajesRepository.obtenerConversaciones(usuarioId);
+
+		const response: ConversacionResponseDTO[] = [];
+		for (const conv of conversaciones)
+		{
+			const otroUser = await this.usuariosRepository.buscarPorId(conv.otroUsuarioId);
+			if (otroUser)
+				response.push({
+					otroUsuario: {
+						id: otroUser.getId(),
+						nombre: otroUser.getNombre(),
+						apellido: otroUser.getApellido(),
+						rol: otroUser.getRol()
+					},
+					ultimoMensaje: {
+						contenido: conv.ultimoMensaje.getContenido(),
+						fechaEnvio: conv.ultimoMensaje.getFechaEnvio(),
+						leido: conv.ultimoMensaje.isLeido(),
+						emisorId: conv.ultimoMensaje.getEmisor().getId()
+					},
+					mensajesNoLeidos: conv.noLeidos
+				});
+		}
+
+		return response;
 	};
 
 	public enviarMensaje = async (emisorId: string, receptorId: string, contenido: string): Promise<MensajeResponseDTO> =>
