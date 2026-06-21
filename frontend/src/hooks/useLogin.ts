@@ -18,6 +18,7 @@ export type LoginFormData = z.infer<typeof loginSchema>;
 export function useLogin()
 {
 	const [isLoading, setIsLoading] = useState(false);
+	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const router = useRouter();
 
 	const login = useAuthStore(state => state.login);
@@ -34,6 +35,7 @@ export function useLogin()
 	const handleLogin = async (data: LoginFormData) =>
 	{
 		setIsLoading(true);
+		setErrorMsg(null);
 		try
 		{
 			const response = await AuthService.login(data);
@@ -47,7 +49,9 @@ export function useLogin()
 			router.replace('/(tabs)' as any);
 		} catch (error: any)
 		{
-			showToast(error.message || 'Error al iniciar sesión', 'error');
+			const msg = error.message || 'Error al iniciar sesión';
+			setErrorMsg(msg);
+			showToast(msg, 'error');
 		} finally
 		{
 			setIsLoading(false);
@@ -57,6 +61,7 @@ export function useLogin()
 	return {
 		control,
 		handleSubmit: handleSubmit(handleLogin),
-		isLoading
+		isLoading,
+		errorMsg
 	};
 }

@@ -8,7 +8,7 @@ import { useLogin } from '../../src/hooks/useLogin';
 
 export default function LoginScreen()
 {
-	const { control, handleSubmit, isLoading } = useLogin();
+	const { control, handleSubmit, isLoading, errorMsg } = useLogin();
 
 	return (
 		<KeyboardAvoidingView
@@ -57,6 +57,12 @@ export default function LoginScreen()
 							/>
 						)}
 					/>
+
+					{errorMsg && (
+						<Typography variant='body' className='text-red-500 mt-4 text-center font-bold'>
+							{errorMsg}
+						</Typography>
+					)}
 
 					<Button
 						onPress={handleSubmit}
