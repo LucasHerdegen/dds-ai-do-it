@@ -4,8 +4,8 @@ import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../store/useAuthStore';
 import { Button } from './Button';
-import { Typography } from './Typography';
 import { Popup } from './Popup';
+import { Typography } from './Typography';
 
 export function NavBar()
 {
@@ -66,8 +66,8 @@ export function NavBar()
 
 			<Popup
 				isOpen={showLogoutPopup}
-				title="Cerrar Sesión"
-				description="¿Estás seguro de que deseas cerrar sesión?"
+				title='Cerrar Sesión'
+				description='¿Estás seguro de que deseas cerrar sesión?'
 				buttons={[
 					{ text: 'Cancelar', onPress: () => setShowLogoutPopup(false), variant: 'secondary' },
 					{ text: 'Cerrar Sesión', onPress: confirmLogout, danger: true }

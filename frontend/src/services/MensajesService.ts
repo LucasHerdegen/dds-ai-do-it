@@ -1,7 +1,8 @@
 import { apiClient } from '../api/apiClient';
 import { Conversacion, Mensaje } from '../types';
 
-export interface PaginatedResponse<T> {
+export interface PaginatedResponse<T>
+{
 	data: T[];
 	total: number;
 	page: number;

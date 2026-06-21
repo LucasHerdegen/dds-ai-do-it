@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import React from 'react';
-import { ActivityIndicator, Text, Pressable, PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable, PressableProps, Text } from 'react-native';
 import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: (string | undefined | null | false)[])

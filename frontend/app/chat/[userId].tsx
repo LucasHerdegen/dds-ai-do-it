@@ -1,10 +1,9 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { useRef } from 'react';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
 import { Typography } from '../../src/components/ui/Typography';
-import { TextInput } from 'react-native';
 import Colors from '../../src/constants/Colors';
 import { useChat } from '../../src/hooks/mensajes/useChat';
 import { useAuthStore } from '../../src/store/useAuthStore';
@@ -15,19 +14,17 @@ export default function ChatScreen()
 	const otroUsuarioId = userId as string;
 	const router = useRouter();
 	const usuario = useAuthStore(state => state.usuario);
-	const [nuevoMensaje, setNuevoMensaje] = useState('');
-
-	const { mensajes, loading, loadMore, enviarMensaje, isSending } = useChat(otroUsuarioId);
+	const {
+		mensajes,
+		loading,
+		loadMore,
+		isSending,
+		nuevoMensaje,
+		setNuevoMensaje,
+		handleSend
+	} = useChat(otroUsuarioId);
 
 	const flatListRef = useRef<FlatList>(null);
-
-	const handleSend = () =>
-	{
-		if (!nuevoMensaje.trim()) return;
-		enviarMensaje(nuevoMensaje);
-		setNuevoMensaje('');
-		Keyboard.dismiss();
-	};
 
 	const renderMensaje = ({ item }: { item: any; }) =>
 	{
@@ -56,14 +53,12 @@ export default function ChatScreen()
 	};
 
 	if (!userId)
-	{
 		return (
 			<View className='flex-1 justify-center items-center bg-background'>
 				<Typography variant='h3'>Usuario no válido</Typography>
 				<Button onPress={() => router.back()} className='mt-4'>Volver</Button>
 			</View>
 		);
-	}
 
 	return (
 		<SafeAreaView className='flex-1 bg-background' edges={['bottom', 'left', 'right']}>
@@ -101,8 +96,10 @@ export default function ChatScreen()
 							multiline
 							className='max-h-32 min-h-[40px] bg-background border border-border/50 rounded-2xl px-4 pt-3 pb-3 text-text text-base'
 							style={{ outlineStyle: 'none' } as any}
-							onKeyPress={(e: any) => {
-								if (Platform.OS === 'web' && e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey) {
+							onKeyPress={(e: any) =>
+							{
+								if (Platform.OS === 'web' && e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey)
+								{
 									e.preventDefault();
 									handleSend();
 								}

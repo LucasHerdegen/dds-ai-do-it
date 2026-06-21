@@ -20,7 +20,11 @@ export class PedidosService
 		return response.data;
 	}
 
-	static async obtenerPedidos(page: number = 1, limit: number = 10, estado?: string | null): Promise<PaginatedResponse<Pedido>>
+	static async obtenerPedidos(
+		page: number = 1,
+		limit: number = 10,
+		estado?: string | null
+	): Promise<PaginatedResponse<Pedido>>
 	{
 		let url = `/pedidos?page=${page}&limit=${limit}`;
 		if (estado) url += `&estado=${estado}`;

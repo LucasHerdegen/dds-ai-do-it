@@ -98,7 +98,11 @@ export class GigsService
 		});
 	}
 
-	static async obtenerOpinionesDeGig(gigId: string, page: number = 1, limit: number = 10): Promise<PaginatedResponse<Opinion>>
+	static async obtenerOpinionesDeGig(
+		gigId: string,
+		page: number = 1,
+		limit: number = 10
+	): Promise<PaginatedResponse<Opinion>>
 	{
 		return apiClient<PaginatedResponse<Opinion>>(`/gigs/${gigId}/opiniones?page=${page}&limit=${limit}`);
 	}

@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
-import { KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Controller } from 'react-hook-form';
+import { KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { Typography } from '../../src/components/ui/Typography';
@@ -8,16 +8,16 @@ import { useLogin } from '../../src/hooks/useLogin';
 
 export default function LoginScreen()
 {
-	const { control, handleSubmit, isLoading } = useLogin();
+	const { control, handleSubmit, isLoading, errorMsg } = useLogin();
 
 	return (
 		<KeyboardAvoidingView
 			style={styles.container}
-			className="bg-background"
+			className='bg-background'
 			behavior={Platform.OS === 'ios' ? 'padding' : undefined}
 		>
 			<View style={styles.content}>
-				<View className="bg-surface rounded-2xl p-6 shadow-xl shadow-black/10 mx-4 max-w-md w-full self-center">
+				<View className='bg-surface rounded-2xl p-6 shadow-xl shadow-black/10 mx-4 max-w-md w-full self-center'>
 					<Typography variant='h2' className='mb-2 text-center text-text'>
 						Bienvenido
 					</Typography>
@@ -27,7 +27,7 @@ export default function LoginScreen()
 
 					<Controller
 						control={control}
-						name="email"
+						name='email'
 						render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
 							<Input
 								label='Email'
@@ -44,7 +44,7 @@ export default function LoginScreen()
 
 					<Controller
 						control={control}
-						name="password"
+						name='password'
 						render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
 							<Input
 								label='Contraseña'
@@ -57,6 +57,12 @@ export default function LoginScreen()
 							/>
 						)}
 					/>
+
+					{errorMsg && (
+						<Typography variant='body' className='text-red-500 mt-4 text-center font-bold'>
+							{errorMsg}
+						</Typography>
+					)}
 
 					<Button
 						onPress={handleSubmit}
@@ -90,7 +96,7 @@ const styles = StyleSheet.create({
 	},
 	content: {
 		flex: 1,
-		justifyContent: 'center',
+		justifyContent: 'center'
 	},
 	footer: {
 		flexDirection: 'row',

@@ -1,120 +1,63 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, View, TouchableOpacity } from 'react-native';
+import { Stack } from 'expo-router';
+import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { Popup } from '../../src/components/ui/Popup';
 import { Typography } from '../../src/components/ui/Typography';
 import Colors from '../../src/constants/Colors';
-import { useGestionarPedido } from '../../src/hooks/pedidos/useGestionarPedido';
-import { usePedidoDetalle } from '../../src/hooks/pedidos/usePedidoDetalle';
-import { useAuthStore } from '../../src/store/useAuthStore';
-import { Pedido } from '../../src/types';
-
-const getEstadoConfig = (estado: string) =>
-{
-	switch (estado)
-	{
-		case 'PENDIENTE':
-			return { color: 'text-yellow-500', bg: 'bg-yellow-500/10', label: 'Pendiente', dot: 'bg-yellow-500' };
-		case 'CONFIRMADO':
-			return { color: 'text-blue-500', bg: 'bg-blue-500/10', label: 'Confirmado', dot: 'bg-blue-500' };
-		case 'EN_REVISION':
-			return { color: 'text-purple-500', bg: 'bg-purple-500/10', label: 'En Revisión', dot: 'bg-purple-500' };
-		case 'ENTREGADO':
-			return { color: 'text-green-500', bg: 'bg-green-500/10', label: 'Entregado', dot: 'bg-green-500' };
-		case 'CANCELADO':
-			return { color: 'text-red-500', bg: 'bg-red-500/10', label: 'Cancelado', dot: 'bg-red-500' };
-		default:
-			return { color: 'text-gray-500', bg: 'bg-gray-500/10', label: estado, dot: 'bg-gray-500' };
-	}
-};
+import { useMisPedidos } from '../../src/hooks/pedidos/useMisPedidos';
+import { useMisPedidosDetalle } from '../../src/hooks/pedidos/useMisPedidosDetalle';
 
 export default function PedidoDetalleScreen()
 {
-	const { pedido: pedidoString } = useLocalSearchParams();
-	const router = useRouter();
-	const usuario = useAuthStore(state => state.usuario);
-
-	const [showCalificarPopup, setShowCalificarPopup] = useState(false);
-	const [puntuacion, setPuntuacion] = useState(5);
-	const [detalle, setDetalle] = useState('');
-	const [showCancelarPopup, setShowCancelarPopup] = useState(false);
-	const [showSuccessPopup, setShowSuccessPopup] = useState(false);
-
-	const [showAceptarPopup, setShowAceptarPopup] = useState(false);
-	const [showRechazarPopup, setShowRechazarPopup] = useState(false);
-	const [showEntregarPopup, setShowEntregarPopup] = useState(false);
-	const [showAceptarEntregaPopup, setShowAceptarEntregaPopup] = useState(false);
-
-	const onUpdateSuccess = () =>
-	{
-		setShowSuccessPopup(true);
-	};
-
-	const getPuntuacionLabel = (pts: number) => {
-		switch (pts) {
-			case 1: return 'Pésimo';
-			case 2: return 'Mejorable';
-			case 3: return 'Bien';
-			case 4: return 'Muy bien';
-			case 5: return 'Excelente';
-			default: return '';
-		}
-	};
-
-	const pedidoParsed: Pedido | null = pedidoString ? JSON.parse(pedidoString as string) : null;
-	const { historial, loading: loadingHistorial } = usePedidoDetalle(pedidoParsed?.id || '');
 	const {
-		loading: updating,
-		cancelarPedido,
-		actualizarEstadoPedido,
-		calificarPedido
-	} = useGestionarPedido(pedidoParsed?.id || '', onUpdateSuccess);
+		pedido,
+		isCliente,
+		historial,
+		loadingHistorial,
+		updating,
+		showCalificarPopup,
+		setShowCalificarPopup,
+		puntuacion,
+		setPuntuacion,
+		detalle,
+		setDetalle,
+		showCancelarPopup,
+		setShowCancelarPopup,
+		showSuccessPopup,
+		showAceptarPopup,
+		setShowAceptarPopup,
+		showRechazarPopup,
+		setShowRechazarPopup,
+		showEntregarPopup,
+		setShowEntregarPopup,
+		showAceptarEntregaPopup,
+		setShowAceptarEntregaPopup,
+		getPuntuacionLabel,
+		handleCancelar,
+		confirmCancelar,
+		handleCalificar,
+		handleContactar,
+		handleAceptarPedido,
+		handleRechazarPedido,
+		handleEntregarPedido,
+		handleAceptarEntrega,
+		handleSuccessOk,
+		handleCancel
+	} = useMisPedidosDetalle();
 
-	if (!pedidoParsed)
-	{
+	const { getEstadoConfig } = useMisPedidos();
+
+	if (!pedido)
 		return (
 			<View className='flex-1 justify-center items-center bg-background'>
 				<Typography variant='h3'>No se pudo cargar el Pedido</Typography>
-				<Button onPress={() => router.back()} className='mt-4'>Volver</Button>
+				<Button onPress={handleCancel} className='mt-4'>Volver</Button>
 			</View>
 		);
-	}
 
-	const pedido = pedidoParsed;
-	const isCliente = usuario?.rol === 'cliente';
 	const config = getEstadoConfig(pedido.estado);
-
-	const handleCancelar = () =>
-	{
-		setShowCancelarPopup(true);
-	};
-
-	const confirmCancelar = async () =>
-	{
-		await cancelarPedido();
-		setShowCancelarPopup(false);
-	};
-
-	const handleCalificar = async () =>
-	{
-		const pts = puntuacion;
-		if (pts < 1 || pts > 5)
-		{
-			Alert.alert('Error', 'La puntuación debe ser un número entre 1 y 5.');
-			return;
-		}
-		if (!detalle.trim())
-		{
-			Alert.alert('Error', 'Debes escribir un detalle o reseña.');
-			return;
-		}
-
-		await calificarPedido(pts, detalle);
-		setShowCalificarPopup(false);
-	};
 
 	return (
 		<SafeAreaView className='flex-1 bg-background' edges={['bottom', 'left', 'right']}>
@@ -162,11 +105,7 @@ export default function PedidoDetalleScreen()
 
 						<View className='h-px bg-border/50 w-full my-4' />
 						<Button
-							onPress={() => {
-								const otroId = isCliente ? pedido.vendedor.id : pedido.cliente.id;
-								const otroNombre = isCliente ? pedido.vendedor.nombre : pedido.cliente.nombre;
-								router.push({ pathname: `/chat/${otroId}`, params: { nombre: otroNombre } } as any);
-							}}
+							onPress={handleContactar}
 							variant='secondary'
 							className='w-full'
 						>
@@ -246,11 +185,17 @@ export default function PedidoDetalleScreen()
 										key={h.id}
 										className={`flex-row items-start ${index !== historial.length - 1 ? 'mb-4' : ''}`}
 									>
-										<View className={`w-2 h-2 rounded-full ${getEstadoConfig(h.estado).dot} mt-1.5 mr-3`} />
+										<View
+											className={`w-2 h-2 rounded-full ${getEstadoConfig(h.estado).dot} mt-1.5 mr-3`}
+										/>
 										<View>
 											<Typography variant='body' className='font-bold'>{h.estado}</Typography>
 											<Typography variant='body' className='text-text-muted text-xs'>
-												Por {h.quien.nombre} el {new Date(h.fechaCreacion).toLocaleDateString()} a las {new Date(h.fechaCreacion).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+												Por {h.quien.nombre} el {new Date(h.fechaCreacion).toLocaleDateString()}{' '}
+												a las {new Date(h.fechaCreacion).toLocaleTimeString([], {
+													hour: '2-digit',
+													minute: '2-digit'
+												})}
 											</Typography>
 										</View>
 									</View>
@@ -270,9 +215,15 @@ export default function PedidoDetalleScreen()
 				<View className='mb-6 items-center'>
 					<Typography variant='body' className='mb-3 text-text'>Puntuación</Typography>
 					<View className='flex-row gap-2 mb-2'>
-						{[1, 2, 3, 4, 5].map((star) => (
-							<TouchableOpacity key={star} onPress={() => setPuntuacion(star)}>
-								<Typography variant='h1' className={star <= puntuacion ? 'text-yellow-500' : 'text-gray-300'}>
+						{[1, 2, 3, 4, 5].map(star => (
+							<TouchableOpacity
+								key={star}
+								onPress={() => setPuntuacion(star)}
+							>
+								<Typography
+									variant='h1'
+									className={star <= puntuacion ? 'text-yellow-500' : 'text-gray-300'}
+								>
 									★
 								</Typography>
 							</TouchableOpacity>
@@ -312,7 +263,10 @@ export default function PedidoDetalleScreen()
 				description='¿Estás seguro que deseas aceptar este pedido? Deberás comenzar a trabajar en él.'
 				buttons={[
 					{ text: 'Cancelar', onPress: () => setShowAceptarPopup(false), variant: 'secondary' },
-					{ text: 'Aceptar', onPress: () => { setShowAceptarPopup(false); actualizarEstadoPedido('CONFIRMADO'); } }
+					{
+						text: 'Aceptar',
+						onPress: handleAceptarPedido
+					}
 				]}
 				onClose={() => setShowAceptarPopup(false)}
 			/>
@@ -323,7 +277,11 @@ export default function PedidoDetalleScreen()
 				description='¿Estás seguro que deseas rechazar este pedido? Esta acción no se puede deshacer.'
 				buttons={[
 					{ text: 'Cancelar', onPress: () => setShowRechazarPopup(false), variant: 'secondary' },
-					{ text: 'Rechazar', onPress: () => { setShowRechazarPopup(false); actualizarEstadoPedido('CANCELADO'); }, danger: true }
+					{
+						text: 'Rechazar',
+						onPress: handleRechazarPedido,
+						danger: true
+					}
 				]}
 				onClose={() => setShowRechazarPopup(false)}
 			/>
@@ -334,7 +292,10 @@ export default function PedidoDetalleScreen()
 				description='¿Terminaste el trabajo? Se enviará al cliente para que revise y confirme la entrega final.'
 				buttons={[
 					{ text: 'Cancelar', onPress: () => setShowEntregarPopup(false), variant: 'secondary' },
-					{ text: 'Enviar', onPress: () => { setShowEntregarPopup(false); actualizarEstadoPedido('EN_REVISION'); } }
+					{
+						text: 'Enviar',
+						onPress: handleEntregarPedido
+					}
 				]}
 				onClose={() => setShowEntregarPopup(false)}
 			/>
@@ -345,7 +306,10 @@ export default function PedidoDetalleScreen()
 				description='¿Estás conforme con la entrega? Una vez aceptada, el pedido quedará como finalizado.'
 				buttons={[
 					{ text: 'Cancelar', onPress: () => setShowAceptarEntregaPopup(false), variant: 'secondary' },
-					{ text: 'Aceptar', onPress: () => { setShowAceptarEntregaPopup(false); actualizarEstadoPedido('ENTREGADO'); } }
+					{
+						text: 'Aceptar',
+						onPress: handleAceptarEntrega
+					}
 				]}
 				onClose={() => setShowAceptarEntregaPopup(false)}
 			/>
@@ -355,9 +319,12 @@ export default function PedidoDetalleScreen()
 				title='¡Éxito!'
 				description='El pedido ha sido actualizado correctamente.'
 				buttons={[
-					{ text: 'OK', onPress: () => { setShowSuccessPopup(false); router.replace('/mis-pedidos'); } }
+					{
+						text: 'OK',
+						onPress: handleSuccessOk
+					}
 				]}
-				onClose={() => { setShowSuccessPopup(false); router.replace('/mis-pedidos'); }}
+				onClose={handleSuccessOk}
 			/>
 		</SafeAreaView>
 	);

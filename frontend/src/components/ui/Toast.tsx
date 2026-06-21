@@ -16,8 +16,10 @@ function ToastItem({ toast }: { toast: ToastMessage; })
 		info: 'bg-gray-800'
 	};
 
-	useEffect(() => {
-		if (toast.isExiting) {
+	useEffect(() =>
+	{
+		if (toast.isExiting)
+		{
 			exitAnimation().then(() => hideToast(toast.id));
 		}
 	}, [toast.isExiting, toast.id, exitAnimation, hideToast]);

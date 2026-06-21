@@ -1,68 +1,39 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, ScrollView, View, ActivityIndicator } from 'react-native';
+import { Stack } from 'expo-router';
+import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState } from 'react';
 import { Button } from '../../src/components/ui/Button';
-import { Typography } from '../../src/components/ui/Typography';
 import { Popup } from '../../src/components/ui/Popup';
-import { useCrearPedido } from '../../src/hooks/pedidos/useCrearPedido';
-import { Gig } from '../../src/types';
-import { useOpinionesGig } from '../../src/hooks/gigs/useOpinionesGig';
+import { Typography } from '../../src/components/ui/Typography';
+import { useExplorarGigDetalle } from '../../src/hooks/gigs/useExplorarGigDetalle';
 
 export default function ExplorarGigScreen()
 {
-	const { gig: gigString } = useLocalSearchParams();
-	const router = useRouter();
-	const { crearPedido, loading: contratando } = useCrearPedido();
-	const [showConfirm, setShowConfirm] = useState(false);
-	const [showErrorPopup, setShowErrorPopup] = useState(false);
-	const [errorMsg, setErrorMsg] = useState('');
-
-	const gigParam = gigString as string | undefined;
-	const gig: Gig | null = gigParam ? JSON.parse(gigParam) : null;
-
 	const {
+		gig,
+		paqueteInicial,
 		opiniones,
-		loading: loadingOpiniones,
+		loadingOpiniones,
 		page,
 		totalPages,
-		loadMore
-	} = useOpinionesGig(gig?.id || '');
+		loadMore,
+		contratando,
+		showConfirm,
+		setShowConfirm,
+		showErrorPopup,
+		setShowErrorPopup,
+		errorMsg,
+		handleContratar,
+		confirmContratar,
+		handleCancel
+	} = useExplorarGigDetalle();
 
 	if (!gig)
 		return (
 			<View className='flex-1 justify-center items-center bg-background'>
 				<Typography variant='h3'>No se pudo cargar el Gig</Typography>
-				<Button onPress={() => router.back()} className='mt-4'>Volver</Button>
+				<Button onPress={handleCancel} className='mt-4'>Volver</Button>
 			</View>
 		);
-	const paqueteInicial = gig.paquetes && gig.paquetes.length > 0 ? gig.paquetes[0] : null;
-
-	const handleContratar = () =>
-	{
-		if (!paqueteInicial)
-		{
-			Alert.alert('Error', 'Este servicio no tiene paquetes disponibles.');
-			return;
-		}
-		setShowConfirm(true);
-	};
-
-	const confirmContratar = async () =>
-	{
-		try
-		{
-			await crearPedido(gig.id, paqueteInicial!.id);
-			setShowConfirm(false);
-			Alert.alert('¡Éxito!', 'Tu pedido ha sido creado correctamente.');
-		} catch (error: any)
-		{
-			setShowConfirm(false);
-			const errorText = error.response?.data?.message || error.message || 'Hubo un problema al crear tu pedido.';
-			setErrorMsg(errorText);
-			setShowErrorPopup(true);
-		}
-	};
 
 	return (
 		<SafeAreaView className='flex-1 bg-background' edges={['bottom', 'left', 'right']}>
@@ -149,13 +120,15 @@ export default function ExplorarGigScreen()
 						</Typography>
 					)}
 
-					{opiniones.map((op) => (
+					{opiniones.map(op => (
 						<View key={op.id} className='bg-surface p-4 rounded-xl border border-border mb-4'>
 							<View className='flex-row items-center justify-between mb-2'>
 								<Typography variant='body' className='font-bold text-text'>{op.cliente.nombre}</Typography>
 								<View className='flex-row items-center'>
 									<Typography variant='body' className='text-yellow-500 font-bold mr-1'>★</Typography>
-									<Typography variant='body' className='text-text-muted font-bold'>{op.puntuacion.toFixed(1)}</Typography>
+									<Typography variant='body' className='text-text-muted font-bold'>
+										{op.puntuacion.toFixed(1)}
+									</Typography>
 								</View>
 							</View>
 							<Typography variant='body' className='text-text mb-2'>{op.detalle}</Typography>
@@ -167,16 +140,15 @@ export default function ExplorarGigScreen()
 
 					{loadingOpiniones && (
 						<View className='py-4 items-center'>
-							<ActivityIndicator size="small" color="#2F5233" />
+							<ActivityIndicator size='small' color='#2F5233' />
 						</View>
 					)}
 
 					{page < totalPages && !loadingOpiniones && (
-						<Button onPress={loadMore} variant="secondary" className="mb-6">
+						<Button onPress={loadMore} variant='secondary' className='mb-6'>
 							Cargar más valoraciones
 						</Button>
 					)}
-
 				</View>
 			</ScrollView>
 

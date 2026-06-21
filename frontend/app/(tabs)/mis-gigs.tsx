@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { ActivityIndicator, FlatList, Image, Pressable, View } from 'react-native';
 import { Button } from '../../src/components/ui/Button';
 import { Pagination } from '../../src/components/ui/Pagination';
@@ -8,12 +7,11 @@ import { Gig } from '../../src/types';
 
 export default function MisGigsScreen()
 {
-	const router = useRouter();
-	const { gigs, loading, page, totalPages, fetchGigs } = useMisGigs();
+	const { gigs, loading, page, totalPages, fetchGigs, handleCrearGig, handleVerGig } = useMisGigs();
 
 	const renderItem = ({ item }: { item: Gig; }) => (
 		<Pressable
-			onPress={() => router.push({ pathname: `/mis-gigs/${item.id}`, params: { gig: JSON.stringify(item) } } as any)}
+			onPress={() => handleVerGig(item)}
 			className='flex-1 max-w-[50%] p-2'
 		>
 			<View className='bg-surface rounded-2xl border border-border overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg h-full'>
@@ -50,7 +48,7 @@ export default function MisGigsScreen()
 		<View className='flex-1 bg-background'>
 			<View className='px-6 py-4 flex-row items-center justify-between border-b border-surface'>
 				<Typography variant='h2' className='text-text m-0'>Mis Gigs</Typography>
-				<Button size='sm' onPress={() => router.push('/crear-gig' as any)}>
+				<Button size='sm' onPress={handleCrearGig}>
 					Crear Gig
 				</Button>
 			</View>
@@ -79,7 +77,7 @@ export default function MisGigsScreen()
 										Empezá a ofrecer tus servicios creando tu primer Gig para que los clientes puedan
 										encontrarte.
 									</Typography>
-									<Button onPress={() => router.push('/crear-gig' as any)}>
+									<Button onPress={handleCrearGig}>
 										Crear mi primer Gig
 									</Button>
 								</View>

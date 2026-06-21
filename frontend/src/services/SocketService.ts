@@ -1,5 +1,5 @@
-import { StorageService } from './StorageService';
 import { io, Socket } from 'socket.io-client';
+import { StorageService } from './StorageService';
 
 class SocketService
 {

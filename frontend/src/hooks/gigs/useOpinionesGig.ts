@@ -41,8 +41,10 @@ export function useOpinionesGig(gigId: string)
 		}
 	}, [page, totalPages, loading, fetchOpiniones]);
 
-	useEffect(() => {
-		if (gigId) {
+	useEffect(() =>
+	{
+		if (gigId)
+		{
 			// eslint-disable-next-line react-hooks/set-state-in-effect
 			fetchOpiniones(1);
 		}

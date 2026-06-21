@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Animated } from 'react-native';
 
 export function useToastAnimation()
@@ -22,8 +22,10 @@ export function useToastAnimation()
 		]).start();
 	}, [opacity, translateY]);
 
-	const exitAnimation = useCallback(() => {
-		return new Promise<void>(resolve => {
+	const exitAnimation = useCallback(() =>
+	{
+		return new Promise<void>(resolve =>
+		{
 			Animated.parallel([
 				Animated.timing(opacity, {
 					toValue: 0,

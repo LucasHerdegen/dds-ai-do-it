@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Keyboard } from 'react-native';
 import { MensajesService } from '../../services/MensajesService';
 import { socketService } from '../../services/SocketService';
 import { Mensaje } from '../../types';
@@ -10,6 +11,7 @@ export function useChat(otroUsuarioId: string)
 	const [page, setPage] = useState(1);
 	const [totalPages, setTotalPages] = useState(1);
 	const [isSending, setIsSending] = useState(false);
+	const [nuevoMensaje, setNuevoMensaje] = useState('');
 
 	const fetchHistorial = useCallback(async (pageNum: number = 1) =>
 	{
@@ -17,11 +19,11 @@ export function useChat(otroUsuarioId: string)
 		{
 			if (pageNum === 1) setLoading(true);
 			const data = await MensajesService.obtenerHistorial(otroUsuarioId, pageNum, 20);
-			if (pageNum === 1) {
+			if (pageNum === 1)
 				setMensajes(data.data);
-			} else {
+			else
 				setMensajes(prev => [...prev, ...data.data]);
-			}
+
 			setTotalPages(data.totalPages);
 			setPage(pageNum);
 		} catch (error)
@@ -53,9 +55,7 @@ export function useChat(otroUsuarioId: string)
 					return [nuevoMsj, ...prev];
 				});
 				if (nuevoMsj.emisorId === otroUsuarioId)
-				{
 					MensajesService.marcarComoLeidos(otroUsuarioId).catch(console.error);
-				}
 			}
 		};
 
@@ -73,9 +73,7 @@ export function useChat(otroUsuarioId: string)
 	const loadMore = () =>
 	{
 		if (page < totalPages && !loading)
-		{
 			fetchHistorial(page + 1);
-		}
 	};
 
 	const enviarMensaje = async (contenido: string) =>
@@ -89,10 +87,26 @@ export function useChat(otroUsuarioId: string)
 			socket.emit('enviar_mensaje', { receptorId: otroUsuarioId, contenido });
 			setIsSending(false);
 		} else
-		{
 			console.error('Socket not connected');
-		}
 	};
 
-	return { mensajes, loading, loadMore, page, totalPages, enviarMensaje, isSending };
+	const handleSend = () =>
+	{
+		if (!nuevoMensaje.trim()) return;
+		enviarMensaje(nuevoMensaje);
+		setNuevoMensaje('');
+		Keyboard.dismiss();
+	};
+
+	return {
+		mensajes,
+		loading,
+		loadMore,
+		page,
+		totalPages,
+		isSending,
+		nuevoMensaje,
+		setNuevoMensaje,
+		handleSend
+	};
 }

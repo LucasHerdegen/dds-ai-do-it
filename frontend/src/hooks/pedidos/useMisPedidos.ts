@@ -1,10 +1,33 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { PedidosService } from '../../services/PedidosService';
+import { useAuthStore } from '../../store/useAuthStore';
 import { Pedido } from '../../types';
+
+export const getEstadoConfig = (estado: string) =>
+{
+	switch (estado)
+	{
+		case 'PENDIENTE':
+			return { color: 'text-yellow-500', bg: 'bg-yellow-500/10', label: 'Pendiente', dot: 'bg-yellow-500' };
+		case 'CONFIRMADO':
+			return { color: 'text-blue-500', bg: 'bg-blue-500/10', label: 'Confirmado', dot: 'bg-blue-500' };
+		case 'EN_REVISION':
+			return { color: 'text-purple-500', bg: 'bg-purple-500/10', label: 'En Revisión', dot: 'bg-purple-500' };
+		case 'ENTREGADO':
+			return { color: 'text-green-500', bg: 'bg-green-500/10', label: 'Entregado', dot: 'bg-green-500' };
+		case 'CANCELADO':
+			return { color: 'text-red-500', bg: 'bg-red-500/10', label: 'Cancelado', dot: 'bg-red-500' };
+		default:
+			return { color: 'text-gray-500', bg: 'bg-gray-500/10', label: estado, dot: 'bg-gray-500' };
+	}
+};
 
 export function useMisPedidos()
 {
+	const router = useRouter();
+	const usuario = useAuthStore(state => state.usuario);
+	const isCliente = usuario?.rol === 'cliente';
 	const [pedidos, setPedidos] = useState<Pedido[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [page, setPage] = useState(1);
@@ -31,7 +54,8 @@ export function useMisPedidos()
 		}
 	}, [filtroEstado]);
 
-	const handleSetFiltroEstado = (estado: string | null) => {
+	const handleSetFiltroEstado = (estado: string | null) =>
+	{
 		setFiltroEstado(estado);
 		fetchPedidos(1, estado);
 	};
@@ -43,6 +67,14 @@ export function useMisPedidos()
 		}, [fetchPedidos])
 	);
 
+	const handleVerPedido = (pedido: Pedido) =>
+	{
+		router.push({
+			pathname: `/mis-pedidos/${pedido.id}`,
+			params: { pedido: JSON.stringify(pedido) }
+		} as any);
+	};
+
 	return {
 		pedidos,
 		loading,
@@ -50,6 +82,10 @@ export function useMisPedidos()
 		totalPages,
 		fetchPedidos,
 		filtroEstado,
-		setFiltroEstado: handleSetFiltroEstado
+		setFiltroEstado: handleSetFiltroEstado,
+		usuario,
+		isCliente,
+		handleVerPedido,
+		getEstadoConfig
 	};
 }

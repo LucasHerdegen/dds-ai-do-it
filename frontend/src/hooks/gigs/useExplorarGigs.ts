@@ -1,9 +1,12 @@
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GigsService } from '../../services/GigsService';
 import { Categoria, Gig } from '../../types';
 
 export function useExplorarGigs()
 {
+	const router = useRouter();
+	const [isFiltersVisible, setFiltersVisible] = useState(false);
 	const [gigs, setGigs] = useState<Gig[]>([]);
 	const [categorias, setCategorias] = useState<Categoria[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -85,6 +88,20 @@ export function useExplorarGigs()
 		fetchCategorias();
 	}, []);
 
+	const handleVerGig = (gig: Gig) =>
+	{
+		router.push({ pathname: `/explorar-gig/${gig.id}`, params: { gig: JSON.stringify(gig) } } as any);
+	};
+
+	const handleApplyFilters = (newFilters: { ordenarPor: any, ordenDireccion: any, precioMin: any, precioMax: any }) =>
+	{
+		setOrdenarPor(newFilters.ordenarPor);
+		setOrdenDireccion(newFilters.ordenDireccion);
+		setPrecioMin(newFilters.precioMin);
+		setPrecioMax(newFilters.precioMax);
+		setFiltersVisible(false);
+	};
+
 	return {
 		gigs,
 		categorias,
@@ -97,12 +114,12 @@ export function useExplorarGigs()
 		ordenDireccion,
 		precioMin,
 		precioMax,
+		isFiltersVisible,
+		setFiltersVisible,
 		setQuery,
 		setCategoriaId,
-		setOrdenarPor,
-		setOrdenDireccion,
-		setPrecioMin,
-		setPrecioMax,
-		fetchGigs
+		fetchGigs,
+		handleVerGig,
+		handleApplyFilters
 	};
 }
