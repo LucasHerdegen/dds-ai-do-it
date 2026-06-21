@@ -1,30 +1,19 @@
 import { Button } from '@/src/components/ui/Button';
 import { Popup } from '@/src/components/ui/Popup';
 import { Typography } from '@/src/components/ui/Typography';
-import { useAuthStore } from '@/src/store/useAuthStore';
-import { useRouter } from 'expo-router';
+import { usePerfil } from '@/src/hooks/auth/usePerfil';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 export default function PerfilScreen()
 {
-	const { usuario, logout } = useAuthStore();
-	const router = useRouter();
-
-	const [showLogoutPopup, setShowLogoutPopup] = useState(false);
-
-	const confirmLogout = () =>
-	{
-		setShowLogoutPopup(false);
-		logout();
-		router.replace('/(auth)/login' as any);
-	};
-
-	const handleLogout = () =>
-	{
-		setShowLogoutPopup(true);
-	};
+	const { 
+		usuario, 
+		showLogoutPopup, 
+		confirmLogout, 
+		handleLogout, 
+		handleCancelLogout 
+	} = usePerfil();
 
 	if (!usuario) return null;
 
@@ -72,10 +61,10 @@ export default function PerfilScreen()
 				title='Cerrar Sesión'
 				description='¿Estás seguro de que deseas cerrar sesión?'
 				buttons={[
-					{ text: 'Cancelar', onPress: () => setShowLogoutPopup(false), variant: 'secondary' },
+					{ text: 'Cancelar', onPress: handleCancelLogout, variant: 'secondary' },
 					{ text: 'Cerrar Sesión', onPress: confirmLogout, danger: true }
 				]}
-				onClose={() => setShowLogoutPopup(false)}
+				onClose={handleCancelLogout}
 			/>
 		</ScrollView>
 	);

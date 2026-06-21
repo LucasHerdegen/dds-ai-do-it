@@ -14,7 +14,7 @@ export default function TabLayout()
 		<Tabs
 			screenOptions={{
 				tabBarActiveTintColor: Colors[colorScheme].tint,
-				headerShown: false, // We will use our own generic NavBar in the root layout
+				headerShown: false,
 				tabBarStyle: {
 					backgroundColor: Colors[colorScheme].background,
 					borderTopColor: Colors[colorScheme].border

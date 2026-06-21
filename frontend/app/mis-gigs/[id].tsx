@@ -1,62 +1,39 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, ScrollView, View } from 'react-native';
+import { Stack } from 'expo-router';
+import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
 import { Popup } from '../../src/components/ui/Popup';
 import { Typography } from '../../src/components/ui/Typography';
-import { useGigDetalle } from '../../src/hooks/gigs/useGigDetalle';
-import { useOpinionesGig } from '../../src/hooks/gigs/useOpinionesGig';
-import { Gig } from '../../src/types';
+import { useMisGigsDetalle } from '../../src/hooks/gigs/useMisGigsDetalle';
 
 export default function GigDetalleScreen()
 {
-	const { gig: gigString } = useLocalSearchParams();
-	const router = useRouter();
-	const [showDeletePopup, setShowDeletePopup] = useState(false);
-	const { isDeleting, eliminarGig } = useGigDetalle();
-
-	const gigParam = gigString as string | undefined;
-	const gig: Gig | null = gigParam ? JSON.parse(gigParam) : null;
-
 	const {
+		gig,
 		opiniones,
-		loading: loadingOpiniones,
+		loadingOpiniones,
 		page,
 		totalPages,
-		loadMore
-	} = useOpinionesGig(gig?.id || '');
+		loadMore,
+		showDeletePopup,
+		setShowDeletePopup,
+		isDeleting,
+		handleDelete,
+		handleEdit,
+		handleCancel
+	} = useMisGigsDetalle();
 
 	if (!gig)
 	{
 		return (
 			<View className='flex-1 justify-center items-center bg-background'>
 				<Typography variant='h3'>No se pudo cargar el Gig</Typography>
-				<Button onPress={() => router.back()} className='mt-4'>Volver</Button>
+				<Button onPress={handleCancel} className='mt-4'>Volver</Button>
 			</View>
 		);
 	}
 
-	const handleDelete = async () =>
-	{
-		try
-		{
-			await eliminarGig(gig.id, () =>
-			{
-				setShowDeletePopup(false);
-			});
-		} catch
-		{
-			setShowDeletePopup(false);
-			try
-			{
-				Alert.alert('Error', 'Hubo un problema al eliminar el Gig');
-			} catch
-			{
-				window.alert('Hubo un problema al eliminar el Gig');
-			}
-		}
-	};
+
 
 	return (
 		<SafeAreaView className='flex-1 bg-background' edges={['bottom', 'left', 'right']}>
@@ -131,10 +108,7 @@ export default function GigDetalleScreen()
 						<Button
 							variant='outline'
 							className='flex-1'
-							onPress={() =>
-								router.push(
-									{ pathname: `/editar-gig/${gig.id}`, params: { id: gig.id, gig: gigString } } as any
-								)}
+							onPress={handleEdit}
 						>
 							Editar Gig
 						</Button>

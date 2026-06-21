@@ -1,98 +1,45 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
-import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Stack } from 'expo-router';
+import { Controller } from 'react-hook-form';
+import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { z } from 'zod';
-import { Button } from '../src/components/ui/Button';
-import { Input } from '../src/components/ui/Input';
-import { Popup } from '../src/components/ui/Popup';
-import { Typography } from '../src/components/ui/Typography';
-import { useCrearGig } from '../src/hooks/gigs/useCrearGig';
+import { Button } from '../../../src/components/ui/Button';
+import { Input } from '../../../src/components/ui/Input';
+import { Popup } from '../../../src/components/ui/Popup';
+import { Typography } from '../../../src/components/ui/Typography';
+import { useEditarGig } from '../../../src/hooks/gigs/useEditarGig';
 
-const crearGigSchema = z.object({
-	nombre: z.string().min(3, 'El título debe tener al menos 3 caracteres'),
-	descripcion: z.string().min(10, 'La descripción debe tener al menos 10 caracteres'),
-	categoriaId: z.string().min(1, 'Debes seleccionar una categoría'),
-	multimediaUrl: z.string().url('Debe ser una URL válida').or(z.literal('')),
-	paqueteNombre: z.string().min(1, 'El nombre del paquete es requerido'),
-	paqueteDescripcion: z.string().min(1, 'La descripción del paquete es requerida'),
-	paquetePrecio: z.coerce.number().min(1, 'El precio debe ser mayor a 0'),
-	paqueteDias: z.coerce.number().min(1, 'Debe ser al menos 1 día')
-});
-
-type CrearGigForm = z.infer<typeof crearGigSchema>;
-
-export default function CrearGigScreen()
+export default function EditarGigScreen()
 {
-	const router = useRouter();
-	const { categorias, loadingCats, submitting, crearGig } = useCrearGig();
-	const [showConfirmPopup, setShowConfirmPopup] = useState(false);
-	const [formData, setFormData] = useState<CrearGigForm | null>(null);
+	const {
+		gig,
+		categorias,
+		loadingCats,
+		submitting,
+		showConfirmPopup,
+		setShowConfirmPopup,
+		control,
+		handleSubmit,
+		errors,
+		setValue,
+		selectedCategoria,
+		onPreSubmit,
+		handleConfirm,
+		handleCancel
+	} = useEditarGig();
 
-	const { control, handleSubmit, formState: { errors }, setValue } = useForm<CrearGigForm>({
-		resolver: zodResolver(crearGigSchema) as any,
-		defaultValues: {
-			nombre: '',
-			descripcion: '',
-			categoriaId: '',
-			multimediaUrl: '',
-			paqueteNombre: 'Básico',
-			paqueteDescripcion: '',
-			paquetePrecio: 0,
-			paqueteDias: 1
-		}
-	});
-
-	const selectedCategoria = useWatch({ control, name: 'categoriaId' });
-
-	const onPreSubmit = (data: CrearGigForm) =>
+	if (!gig)
 	{
-		console.log('Form valid. onPreSubmit called with data:', data);
-		setFormData(data);
-		setShowConfirmPopup(true);
-	};
-
-	const handleConfirm = async () =>
-	{
-		if (!formData) return;
-		try
-		{
-			await crearGig(formData, () =>
-			{
-				try
-				{
-					Alert.alert('¡Éxito!', 'Tu Gig ha sido publicado');
-				} catch (e)
-				{
-					window.alert('¡Éxito! Tu Gig ha sido publicado' + e);
-				}
-			});
-		} catch (error)
-		{
-			try
-			{
-				Alert.alert('Error', 'Hubo un problema al crear el Gig' + error);
-			} catch (e)
-			{
-				window.alert('Hubo un problema al crear el Gig' + e);
-			}
-		} finally
-		{
-			setShowConfirmPopup(false);
-		}
-	};
+		return (
+			<View className='flex-1 justify-center items-center bg-background'>
+				<Typography variant='h3'>No se pudo cargar el Gig</Typography>
+				<Button onPress={handleCancel} className='mt-4'>Volver</Button>
+			</View>
+		);
+	}
 
 	return (
-		<SafeAreaView className='flex-1 bg-background' edges={['top', 'bottom']}>
-			<View className='px-6 py-4 flex-row justify-between items-center border-b border-border'>
-				<Typography variant='h2' className='m-0'>Publicar Gig</Typography>
-				<Button variant='ghost' size='sm' onPress={() => router.back()}>
-					Cancelar
-				</Button>
-			</View>
-
+		<SafeAreaView className='flex-1 bg-background' edges={['bottom']}>
+			<Stack.Screen options={{ title: 'Editar Gig' }} />
 			<ScrollView
 				className='flex-1 p-6'
 				contentContainerStyle={{ paddingBottom: 100 }}
@@ -110,7 +57,7 @@ export default function CrearGigScreen()
 							onBlur={onBlur}
 							onChangeText={onChange}
 							value={value}
-							error={errors.nombre?.message}
+							error={errors.nombre?.message as string}
 						/>
 					)}
 				/>
@@ -127,7 +74,7 @@ export default function CrearGigScreen()
 							onBlur={onBlur}
 							onChangeText={onChange}
 							value={value}
-							error={errors.descripcion?.message}
+							error={errors.descripcion?.message as string}
 							className='min-h-[100px] text-left'
 						/>
 					)}
@@ -162,7 +109,7 @@ export default function CrearGigScreen()
 					)}
 				{errors.categoriaId && (
 					<Typography variant='body' className='text-red-500 text-sm mb-4'>
-						{errors.categoriaId.message}
+						{errors.categoriaId.message as string}
 					</Typography>
 				)}
 
@@ -176,7 +123,7 @@ export default function CrearGigScreen()
 							onBlur={onBlur}
 							onChangeText={onChange}
 							value={value}
-							error={errors.multimediaUrl?.message}
+							error={errors.multimediaUrl?.message as string}
 						/>
 					)}
 				/>
@@ -195,7 +142,7 @@ export default function CrearGigScreen()
 							onBlur={onBlur}
 							onChangeText={onChange}
 							value={value}
-							error={errors.paqueteNombre?.message}
+							error={errors.paqueteNombre?.message as string}
 						/>
 					)}
 				/>
@@ -210,7 +157,7 @@ export default function CrearGigScreen()
 							onBlur={onBlur}
 							onChangeText={onChange}
 							value={value}
-							error={errors.paqueteDescripcion?.message}
+							error={errors.paqueteDescripcion?.message as string}
 						/>
 					)}
 				/>
@@ -228,7 +175,7 @@ export default function CrearGigScreen()
 									onBlur={onBlur}
 									onChangeText={onChange}
 									value={String(value || '')}
-									error={errors.paquetePrecio?.message}
+									error={errors.paquetePrecio?.message as string}
 								/>
 							)}
 						/>
@@ -245,7 +192,7 @@ export default function CrearGigScreen()
 									onBlur={onBlur}
 									onChangeText={onChange}
 									value={String(value || '')}
-									error={errors.paqueteDias?.message}
+									error={errors.paqueteDias?.message as string}
 								/>
 							)}
 						/>
@@ -256,14 +203,14 @@ export default function CrearGigScreen()
 					className='mt-8 mb-4'
 					onPress={handleSubmit(onPreSubmit, errors => console.log('Validation errors:', errors))}
 				>
-					Publicar Gig
+					Guardar Cambios
 				</Button>
 			</ScrollView>
 
 			<Popup
 				isOpen={showConfirmPopup}
-				title='¿Publicar Gig?'
-				description='Una vez publicado, tu Gig será visible para los clientes.'
+				title='¿Guardar Cambios?'
+				description='Se actualizarán los datos de tu Gig.'
 				onClose={() => !submitting && setShowConfirmPopup(false)}
 				buttons={[
 					{
@@ -272,7 +219,7 @@ export default function CrearGigScreen()
 						onPress: () => setShowConfirmPopup(false)
 					},
 					{
-						text: submitting ? 'Publicando...' : 'Sí, Publicar',
+						text: submitting ? 'Guardando...' : 'Sí, Guardar',
 						onPress: handleConfirm
 					}
 				]}

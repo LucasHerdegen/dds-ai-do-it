@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback } from 'react';
 import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
@@ -9,8 +9,7 @@ import { useConversaciones } from '../../src/hooks/mensajes/useConversaciones';
 
 export default function MensajesScreen()
 {
-	const { conversaciones, loading, refetch } = useConversaciones();
-	const router = useRouter();
+	const { conversaciones, loading, refetch, handleVerChat } = useConversaciones();
 
 	useFocusEffect(
 		useCallback(() =>
@@ -54,13 +53,7 @@ export default function MensajesScreen()
 						keyExtractor={item => item.otroUsuario.id}
 						renderItem={({ item }) => (
 							<Pressable
-								onPress={() =>
-									router.push(
-										{
-											pathname: `/chat/${item.otroUsuario.id}`,
-											params: { nombre: item.otroUsuario.nombre }
-										} as any
-									)}
+								onPress={() => handleVerChat(item.otroUsuario.id, item.otroUsuario.nombre)}
 								className='flex-row items-center p-4 border-b border-border/50 bg-surface transition-colors hover:bg-background/50'
 							>
 								<View className='w-12 h-12 rounded-full bg-primary/20 items-center justify-center mr-4'>

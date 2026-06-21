@@ -1,68 +1,39 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, ScrollView, View } from 'react-native';
+import { Stack } from 'expo-router';
+import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
 import { Popup } from '../../src/components/ui/Popup';
 import { Typography } from '../../src/components/ui/Typography';
-import { useOpinionesGig } from '../../src/hooks/gigs/useOpinionesGig';
-import { useCrearPedido } from '../../src/hooks/pedidos/useCrearPedido';
-import { Gig } from '../../src/types';
+import { useExplorarGigDetalle } from '../../src/hooks/gigs/useExplorarGigDetalle';
 
 export default function ExplorarGigScreen()
 {
-	const { gig: gigString } = useLocalSearchParams();
-	const router = useRouter();
-	const { crearPedido, loading: contratando } = useCrearPedido();
-	const [showConfirm, setShowConfirm] = useState(false);
-	const [showErrorPopup, setShowErrorPopup] = useState(false);
-	const [errorMsg, setErrorMsg] = useState('');
-
-	const gigParam = gigString as string | undefined;
-	const gig: Gig | null = gigParam ? JSON.parse(gigParam) : null;
-
 	const {
+		gig,
+		paqueteInicial,
 		opiniones,
-		loading: loadingOpiniones,
+		loadingOpiniones,
 		page,
 		totalPages,
-		loadMore
-	} = useOpinionesGig(gig?.id || '');
+		loadMore,
+		contratando,
+		showConfirm,
+		setShowConfirm,
+		showErrorPopup,
+		setShowErrorPopup,
+		errorMsg,
+		handleContratar,
+		confirmContratar,
+		handleCancel
+	} = useExplorarGigDetalle();
 
 	if (!gig)
 		return (
 			<View className='flex-1 justify-center items-center bg-background'>
 				<Typography variant='h3'>No se pudo cargar el Gig</Typography>
-				<Button onPress={() => router.back()} className='mt-4'>Volver</Button>
+				<Button onPress={handleCancel} className='mt-4'>Volver</Button>
 			</View>
 		);
-	const paqueteInicial = gig.paquetes && gig.paquetes.length > 0 ? gig.paquetes[0] : null;
-
-	const handleContratar = () =>
-	{
-		if (!paqueteInicial)
-		{
-			Alert.alert('Error', 'Este servicio no tiene paquetes disponibles.');
-			return;
-		}
-		setShowConfirm(true);
-	};
-
-	const confirmContratar = async () =>
-	{
-		try
-		{
-			await crearPedido(gig.id, paqueteInicial!.id);
-			setShowConfirm(false);
-			Alert.alert('¡Éxito!', 'Tu pedido ha sido creado correctamente.');
-		} catch (error: any)
-		{
-			setShowConfirm(false);
-			const errorText = error.response?.data?.message || error.message || 'Hubo un problema al crear tu pedido.';
-			setErrorMsg(errorText);
-			setShowErrorPopup(true);
-		}
-	};
 
 	return (
 		<SafeAreaView className='flex-1 bg-background' edges={['bottom', 'left', 'right']}>

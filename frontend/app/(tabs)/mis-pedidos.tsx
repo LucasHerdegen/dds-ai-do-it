@@ -1,37 +1,25 @@
-import { useRouter } from 'expo-router';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { Pagination } from '../../src/components/ui/Pagination';
 import { Typography } from '../../src/components/ui/Typography';
 import Colors from '../../src/constants/Colors';
 import { useMisPedidos } from '../../src/hooks/pedidos/useMisPedidos';
-import { useAuthStore } from '../../src/store/useAuthStore';
-
-const getEstadoConfig = (estado: string) =>
-{
-	switch (estado)
-	{
-		case 'PENDIENTE':
-			return { color: 'text-yellow-500', bg: 'bg-yellow-500/10', label: 'Pendiente' };
-		case 'CONFIRMADO':
-			return { color: 'text-blue-500', bg: 'bg-blue-500/10', label: 'Confirmado' };
-		case 'EN_REVISION':
-			return { color: 'text-purple-500', bg: 'bg-purple-500/10', label: 'En Revisión' };
-		case 'ENTREGADO':
-			return { color: 'text-green-500', bg: 'bg-green-500/10', label: 'Entregado' };
-		case 'CANCELADO':
-			return { color: 'text-red-500', bg: 'bg-red-500/10', label: 'Cancelado' };
-		default:
-			return { color: 'text-gray-500', bg: 'bg-gray-500/10', label: estado };
-	}
-};
 
 export default function MisPedidosScreen()
 {
-	const { pedidos, loading, filtroEstado, setFiltroEstado, page, totalPages, fetchPedidos } = useMisPedidos();
-	const router = useRouter();
-	const usuario = useAuthStore(state => state.usuario);
+	const { 
+		pedidos, 
+		loading, 
+		filtroEstado, 
+		setFiltroEstado, 
+		page, 
+		totalPages, 
+		fetchPedidos,
+		usuario,
+		isCliente,
+		handleVerPedido,
+		getEstadoConfig 
+	} = useMisPedidos();
 
 	const tabs = [
 		{ value: null, label: 'Todos' },
@@ -102,15 +90,10 @@ export default function MisPedidosScreen()
 							renderItem={({ item: pedido }) =>
 							{
 								const config = getEstadoConfig(pedido.estado);
-								const isCliente = usuario?.rol === 'cliente';
 
 								return (
 									<Pressable
-										onPress={() =>
-											router.push({
-												pathname: `/mis-pedidos/${pedido.id}`,
-												params: { pedido: JSON.stringify(pedido) }
-											} as any)}
+										onPress={() => handleVerPedido(pedido)}
 										className='bg-surface p-4 rounded-xl border border-border/50 mb-4 flex-col gap-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'
 									>
 										<View className='flex-row justify-between items-start'>

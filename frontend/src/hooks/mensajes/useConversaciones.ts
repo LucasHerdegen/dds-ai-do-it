@@ -1,9 +1,11 @@
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { MensajesService } from '../../services/MensajesService';
 import { Conversacion } from '../../types';
 
 export function useConversaciones()
 {
+	const router = useRouter();
 	const [conversaciones, setConversaciones] = useState<Conversacion[]>([]);
 	const [loading, setLoading] = useState(true);
 
@@ -29,5 +31,13 @@ export function useConversaciones()
 		fetchConversaciones();
 	}, [fetchConversaciones]);
 
-	return { conversaciones, loading, refetch: fetchConversaciones };
+	const handleVerChat = (usuarioId: string, nombre: string) =>
+	{
+		router.push({
+			pathname: `/chat/${usuarioId}`,
+			params: { nombre }
+		} as any);
+	};
+
+	return { conversaciones, loading, refetch: fetchConversaciones, handleVerChat };
 }

@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { Stack } from 'expo-router';
 import { ActivityIndicator, FlatList, Image, Pressable, ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FiltersModal } from '../../src/components/ui/FiltersModal';
@@ -11,8 +10,6 @@ import { Gig } from '../../src/types';
 
 export default function ExplorarScreen()
 {
-	const router = useRouter();
-	const [isFiltersVisible, setFiltersVisible] = useState(false);
 
 	const {
 		gigs,
@@ -26,19 +23,18 @@ export default function ExplorarScreen()
 		ordenDireccion,
 		precioMin,
 		precioMax,
+		isFiltersVisible,
+		setFiltersVisible,
 		setQuery,
 		setCategoriaId,
-		setOrdenarPor,
-		setOrdenDireccion,
-		setPrecioMin,
-		setPrecioMax,
-		fetchGigs
+		fetchGigs,
+		handleVerGig,
+		handleApplyFilters
 	} = useExplorarGigs();
 
 	const renderItem = ({ item }: { item: Gig; }) => (
 		<Pressable
-			onPress={() =>
-				router.push({ pathname: `/explorar-gig/${item.id}`, params: { gig: JSON.stringify(item) } } as any)}
+			onPress={() => handleVerGig(item)}
 			className='flex-1 max-w-[50%] p-2'
 		>
 			<View className='bg-surface rounded-2xl border border-border overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg h-full'>
@@ -184,14 +180,7 @@ export default function ExplorarScreen()
 				currentOrdenDireccion={ordenDireccion}
 				currentPrecioMin={precioMin}
 				currentPrecioMax={precioMax}
-				onApply={filters =>
-				{
-					setOrdenarPor(filters.ordenarPor);
-					setOrdenDireccion(filters.ordenDireccion);
-					setPrecioMin(filters.precioMin);
-					setPrecioMax(filters.precioMax);
-					setFiltersVisible(false);
-				}}
+				onApply={handleApplyFilters}
 			/>
 		</SafeAreaView>
 	);

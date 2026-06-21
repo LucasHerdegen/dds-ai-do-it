@@ -1,7 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
-import { TextInput } from 'react-native';
+import { useRef } from 'react';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
 import { Typography } from '../../src/components/ui/Typography';
@@ -15,19 +14,17 @@ export default function ChatScreen()
 	const otroUsuarioId = userId as string;
 	const router = useRouter();
 	const usuario = useAuthStore(state => state.usuario);
-	const [nuevoMensaje, setNuevoMensaje] = useState('');
-
-	const { mensajes, loading, loadMore, enviarMensaje, isSending } = useChat(otroUsuarioId);
+	const {
+		mensajes,
+		loading,
+		loadMore,
+		isSending,
+		nuevoMensaje,
+		setNuevoMensaje,
+		handleSend
+	} = useChat(otroUsuarioId);
 
 	const flatListRef = useRef<FlatList>(null);
-
-	const handleSend = () =>
-	{
-		if (!nuevoMensaje.trim()) return;
-		enviarMensaje(nuevoMensaje);
-		setNuevoMensaje('');
-		Keyboard.dismiss();
-	};
 
 	const renderMensaje = ({ item }: { item: any; }) =>
 	{
@@ -56,14 +53,12 @@ export default function ChatScreen()
 	};
 
 	if (!userId)
-	{
 		return (
 			<View className='flex-1 justify-center items-center bg-background'>
 				<Typography variant='h3'>Usuario no válido</Typography>
 				<Button onPress={() => router.back()} className='mt-4'>Volver</Button>
 			</View>
 		);
-	}
 
 	return (
 		<SafeAreaView className='flex-1 bg-background' edges={['bottom', 'left', 'right']}>
