@@ -17,9 +17,11 @@ export function useChat(otroUsuarioId: string)
 		{
 			if (pageNum === 1) setLoading(true);
 			const data = await MensajesService.obtenerHistorial(otroUsuarioId, pageNum, 20);
-			if (pageNum === 1) {
+			if (pageNum === 1)
+			{
 				setMensajes(data.data);
-			} else {
+			} else
+			{
 				setMensajes(prev => [...prev, ...data.data]);
 			}
 			setTotalPages(data.totalPages);

@@ -1,10 +1,10 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
 import { Typography } from '../../src/components/ui/Typography';
-import { TextInput } from 'react-native';
 import Colors from '../../src/constants/Colors';
 import { useChat } from '../../src/hooks/mensajes/useChat';
 import { useAuthStore } from '../../src/store/useAuthStore';
@@ -101,8 +101,10 @@ export default function ChatScreen()
 							multiline
 							className='max-h-32 min-h-[40px] bg-background border border-border/50 rounded-2xl px-4 pt-3 pb-3 text-text text-base'
 							style={{ outlineStyle: 'none' } as any}
-							onKeyPress={(e: any) => {
-								if (Platform.OS === 'web' && e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey) {
+							onKeyPress={(e: any) =>
+							{
+								if (Platform.OS === 'web' && e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey)
+								{
 									e.preventDefault();
 									handleSend();
 								}

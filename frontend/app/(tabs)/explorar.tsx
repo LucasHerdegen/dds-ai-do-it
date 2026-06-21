@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
+import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { FiltersModal } from '../../src/components/ui/FiltersModal';
 import { Pagination } from '../../src/components/ui/Pagination';
 import { Typography } from '../../src/components/ui/Typography';
-import { FiltersModal } from '../../src/components/ui/FiltersModal';
 import { useExplorarGigs } from '../../src/hooks/gigs/useExplorarGigs';
 import { Gig } from '../../src/types';
 
@@ -13,7 +13,7 @@ export default function ExplorarScreen()
 {
 	const router = useRouter();
 	const [isFiltersVisible, setFiltersVisible] = useState(false);
-	
+
 	const {
 		gigs,
 		categorias,
@@ -94,11 +94,11 @@ export default function ExplorarScreen()
 						value={query}
 						onChangeText={setQuery}
 					/>
-					<TouchableOpacity 
+					<TouchableOpacity
 						onPress={() => setFiltersVisible(true)}
 						className='bg-background border border-border rounded-xl p-3'
 					>
-						<Ionicons name="options-outline" size={24} color="#0F172A" />
+						<Ionicons name='options-outline' size={24} color='#0F172A' />
 					</TouchableOpacity>
 				</View>
 
@@ -184,7 +184,8 @@ export default function ExplorarScreen()
 				currentOrdenDireccion={ordenDireccion}
 				currentPrecioMin={precioMin}
 				currentPrecioMax={precioMax}
-				onApply={(filters) => {
+				onApply={filters =>
+				{
 					setOrdenarPor(filters.ordenarPor);
 					setOrdenDireccion(filters.ordenDireccion);
 					setPrecioMin(filters.precioMin);

@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Controller } from 'react-hook-form';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { Typography } from '../../src/components/ui/Typography';
@@ -13,12 +13,12 @@ export default function RegisterScreen()
 	return (
 		<KeyboardAvoidingView
 			style={styles.container}
-			className="bg-background"
+			className='bg-background'
 			behavior={Platform.OS === 'ios' ? 'padding' : undefined}
 		>
 			<ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 				<View style={styles.content}>
-					<View className="bg-surface rounded-2xl p-6 shadow-xl shadow-black/10 mx-4 max-w-md w-full self-center">
+					<View className='bg-surface rounded-2xl p-6 shadow-xl shadow-black/10 mx-4 max-w-md w-full self-center'>
 						<Typography variant='h2' className='mb-2 text-center text-text'>
 							Crear Cuenta
 						</Typography>
@@ -28,29 +28,35 @@ export default function RegisterScreen()
 
 						<Controller
 							control={control}
-							name="rol"
+							name='rol'
 							render={({ field: { onChange, value } }) => (
-								<View className="flex-row justify-center gap-8 mb-8">
+								<View className='flex-row justify-center gap-8 mb-8'>
 									<TouchableOpacity
 										onPress={() => onChange('cliente')}
-										className="flex-row items-center gap-3"
+										className='flex-row items-center gap-3'
 									>
-										<View className="w-6 h-6 rounded-full border-2 border-primary items-center justify-center">
-											{value === 'cliente' && <View className="w-3 h-3 rounded-full bg-primary" />}
+										<View className='w-6 h-6 rounded-full border-2 border-primary items-center justify-center'>
+											{value === 'cliente' && <View className='w-3 h-3 rounded-full bg-primary' />}
 										</View>
-										<Typography variant="body" className={value === 'cliente' ? 'text-text font-bold' : 'text-text-muted'}>
+										<Typography
+											variant='body'
+											className={value === 'cliente' ? 'text-text font-bold' : 'text-text-muted'}
+										>
 											Quiero contratar
 										</Typography>
 									</TouchableOpacity>
 
 									<TouchableOpacity
 										onPress={() => onChange('freelancer')}
-										className="flex-row items-center gap-3"
+										className='flex-row items-center gap-3'
 									>
-										<View className="w-6 h-6 rounded-full border-2 border-primary items-center justify-center">
-											{value === 'freelancer' && <View className="w-3 h-3 rounded-full bg-primary" />}
+										<View className='w-6 h-6 rounded-full border-2 border-primary items-center justify-center'>
+											{value === 'freelancer' && <View className='w-3 h-3 rounded-full bg-primary' />}
 										</View>
-										<Typography variant="body" className={value === 'freelancer' ? 'text-text font-bold' : 'text-text-muted'}>
+										<Typography
+											variant='body'
+											className={value === 'freelancer' ? 'text-text font-bold' : 'text-text-muted'}
+										>
 											Quiero trabajar
 										</Typography>
 									</TouchableOpacity>
@@ -60,7 +66,7 @@ export default function RegisterScreen()
 
 						<Controller
 							control={control}
-							name="nombre"
+							name='nombre'
 							render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
 								<Input
 									label='Nombre'
@@ -76,7 +82,7 @@ export default function RegisterScreen()
 
 						<Controller
 							control={control}
-							name="apellido"
+							name='apellido'
 							render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
 								<Input
 									label='Apellido'
@@ -92,7 +98,7 @@ export default function RegisterScreen()
 
 						<Controller
 							control={control}
-							name="email"
+							name='email'
 							render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
 								<Input
 									label='Email'
@@ -109,7 +115,7 @@ export default function RegisterScreen()
 
 						<Controller
 							control={control}
-							name="password"
+							name='password'
 							render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
 								<Input
 									label='Contraseña'
@@ -161,7 +167,7 @@ const styles = StyleSheet.create({
 	},
 	content: {
 		flex: 1,
-		justifyContent: 'center',
+		justifyContent: 'center'
 	},
 	footer: {
 		flexDirection: 'row',

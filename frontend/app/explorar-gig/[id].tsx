@@ -1,13 +1,13 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Image, ScrollView, View, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
+import { ActivityIndicator, Alert, Image, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
-import { Typography } from '../../src/components/ui/Typography';
 import { Popup } from '../../src/components/ui/Popup';
+import { Typography } from '../../src/components/ui/Typography';
+import { useOpinionesGig } from '../../src/hooks/gigs/useOpinionesGig';
 import { useCrearPedido } from '../../src/hooks/pedidos/useCrearPedido';
 import { Gig } from '../../src/types';
-import { useOpinionesGig } from '../../src/hooks/gigs/useOpinionesGig';
 
 export default function ExplorarGigScreen()
 {
@@ -149,13 +149,15 @@ export default function ExplorarGigScreen()
 						</Typography>
 					)}
 
-					{opiniones.map((op) => (
+					{opiniones.map(op => (
 						<View key={op.id} className='bg-surface p-4 rounded-xl border border-border mb-4'>
 							<View className='flex-row items-center justify-between mb-2'>
 								<Typography variant='body' className='font-bold text-text'>{op.cliente.nombre}</Typography>
 								<View className='flex-row items-center'>
 									<Typography variant='body' className='text-yellow-500 font-bold mr-1'>★</Typography>
-									<Typography variant='body' className='text-text-muted font-bold'>{op.puntuacion.toFixed(1)}</Typography>
+									<Typography variant='body' className='text-text-muted font-bold'>
+										{op.puntuacion.toFixed(1)}
+									</Typography>
 								</View>
 							</View>
 							<Typography variant='body' className='text-text mb-2'>{op.detalle}</Typography>
@@ -167,16 +169,15 @@ export default function ExplorarGigScreen()
 
 					{loadingOpiniones && (
 						<View className='py-4 items-center'>
-							<ActivityIndicator size="small" color="#2F5233" />
+							<ActivityIndicator size='small' color='#2F5233' />
 						</View>
 					)}
 
 					{page < totalPages && !loadingOpiniones && (
-						<Button onPress={loadMore} variant="secondary" className="mb-6">
+						<Button onPress={loadMore} variant='secondary' className='mb-6'>
 							Cargar más valoraciones
 						</Button>
 					)}
-
 				</View>
 			</ScrollView>
 

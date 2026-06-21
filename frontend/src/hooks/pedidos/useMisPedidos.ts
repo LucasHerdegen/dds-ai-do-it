@@ -31,7 +31,8 @@ export function useMisPedidos()
 		}
 	}, [filtroEstado]);
 
-	const handleSetFiltroEstado = (estado: string | null) => {
+	const handleSetFiltroEstado = (estado: string | null) =>
+	{
 		setFiltroEstado(estado);
 		fetchPedidos(1, estado);
 	};

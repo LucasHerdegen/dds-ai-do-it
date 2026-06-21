@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, View, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
@@ -53,14 +53,22 @@ export default function PedidoDetalleScreen()
 		setShowSuccessPopup(true);
 	};
 
-	const getPuntuacionLabel = (pts: number) => {
-		switch (pts) {
-			case 1: return 'Pésimo';
-			case 2: return 'Mejorable';
-			case 3: return 'Bien';
-			case 4: return 'Muy bien';
-			case 5: return 'Excelente';
-			default: return '';
+	const getPuntuacionLabel = (pts: number) =>
+	{
+		switch (pts)
+		{
+			case 1:
+				return 'Pésimo';
+			case 2:
+				return 'Mejorable';
+			case 3:
+				return 'Bien';
+			case 4:
+				return 'Muy bien';
+			case 5:
+				return 'Excelente';
+			default:
+				return '';
 		}
 	};
 
@@ -162,7 +170,8 @@ export default function PedidoDetalleScreen()
 
 						<View className='h-px bg-border/50 w-full my-4' />
 						<Button
-							onPress={() => {
+							onPress={() =>
+							{
 								const otroId = isCliente ? pedido.vendedor.id : pedido.cliente.id;
 								const otroNombre = isCliente ? pedido.vendedor.nombre : pedido.cliente.nombre;
 								router.push({ pathname: `/chat/${otroId}`, params: { nombre: otroNombre } } as any);
@@ -246,11 +255,17 @@ export default function PedidoDetalleScreen()
 										key={h.id}
 										className={`flex-row items-start ${index !== historial.length - 1 ? 'mb-4' : ''}`}
 									>
-										<View className={`w-2 h-2 rounded-full ${getEstadoConfig(h.estado).dot} mt-1.5 mr-3`} />
+										<View
+											className={`w-2 h-2 rounded-full ${getEstadoConfig(h.estado).dot} mt-1.5 mr-3`}
+										/>
 										<View>
 											<Typography variant='body' className='font-bold'>{h.estado}</Typography>
 											<Typography variant='body' className='text-text-muted text-xs'>
-												Por {h.quien.nombre} el {new Date(h.fechaCreacion).toLocaleDateString()} a las {new Date(h.fechaCreacion).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+												Por {h.quien.nombre} el {new Date(h.fechaCreacion).toLocaleDateString()}{' '}
+												a las {new Date(h.fechaCreacion).toLocaleTimeString([], {
+													hour: '2-digit',
+													minute: '2-digit'
+												})}
 											</Typography>
 										</View>
 									</View>
@@ -270,9 +285,15 @@ export default function PedidoDetalleScreen()
 				<View className='mb-6 items-center'>
 					<Typography variant='body' className='mb-3 text-text'>Puntuación</Typography>
 					<View className='flex-row gap-2 mb-2'>
-						{[1, 2, 3, 4, 5].map((star) => (
-							<TouchableOpacity key={star} onPress={() => setPuntuacion(star)}>
-								<Typography variant='h1' className={star <= puntuacion ? 'text-yellow-500' : 'text-gray-300'}>
+						{[1, 2, 3, 4, 5].map(star => (
+							<TouchableOpacity
+								key={star}
+								onPress={() => setPuntuacion(star)}
+							>
+								<Typography
+									variant='h1'
+									className={star <= puntuacion ? 'text-yellow-500' : 'text-gray-300'}
+								>
 									★
 								</Typography>
 							</TouchableOpacity>
@@ -312,7 +333,14 @@ export default function PedidoDetalleScreen()
 				description='¿Estás seguro que deseas aceptar este pedido? Deberás comenzar a trabajar en él.'
 				buttons={[
 					{ text: 'Cancelar', onPress: () => setShowAceptarPopup(false), variant: 'secondary' },
-					{ text: 'Aceptar', onPress: () => { setShowAceptarPopup(false); actualizarEstadoPedido('CONFIRMADO'); } }
+					{
+						text: 'Aceptar',
+						onPress: () =>
+						{
+							setShowAceptarPopup(false);
+							actualizarEstadoPedido('CONFIRMADO');
+						}
+					}
 				]}
 				onClose={() => setShowAceptarPopup(false)}
 			/>
@@ -323,7 +351,15 @@ export default function PedidoDetalleScreen()
 				description='¿Estás seguro que deseas rechazar este pedido? Esta acción no se puede deshacer.'
 				buttons={[
 					{ text: 'Cancelar', onPress: () => setShowRechazarPopup(false), variant: 'secondary' },
-					{ text: 'Rechazar', onPress: () => { setShowRechazarPopup(false); actualizarEstadoPedido('CANCELADO'); }, danger: true }
+					{
+						text: 'Rechazar',
+						onPress: () =>
+						{
+							setShowRechazarPopup(false);
+							actualizarEstadoPedido('CANCELADO');
+						},
+						danger: true
+					}
 				]}
 				onClose={() => setShowRechazarPopup(false)}
 			/>
@@ -334,7 +370,14 @@ export default function PedidoDetalleScreen()
 				description='¿Terminaste el trabajo? Se enviará al cliente para que revise y confirme la entrega final.'
 				buttons={[
 					{ text: 'Cancelar', onPress: () => setShowEntregarPopup(false), variant: 'secondary' },
-					{ text: 'Enviar', onPress: () => { setShowEntregarPopup(false); actualizarEstadoPedido('EN_REVISION'); } }
+					{
+						text: 'Enviar',
+						onPress: () =>
+						{
+							setShowEntregarPopup(false);
+							actualizarEstadoPedido('EN_REVISION');
+						}
+					}
 				]}
 				onClose={() => setShowEntregarPopup(false)}
 			/>
@@ -345,7 +388,14 @@ export default function PedidoDetalleScreen()
 				description='¿Estás conforme con la entrega? Una vez aceptada, el pedido quedará como finalizado.'
 				buttons={[
 					{ text: 'Cancelar', onPress: () => setShowAceptarEntregaPopup(false), variant: 'secondary' },
-					{ text: 'Aceptar', onPress: () => { setShowAceptarEntregaPopup(false); actualizarEstadoPedido('ENTREGADO'); } }
+					{
+						text: 'Aceptar',
+						onPress: () =>
+						{
+							setShowAceptarEntregaPopup(false);
+							actualizarEstadoPedido('ENTREGADO');
+						}
+					}
 				]}
 				onClose={() => setShowAceptarEntregaPopup(false)}
 			/>
@@ -355,9 +405,20 @@ export default function PedidoDetalleScreen()
 				title='¡Éxito!'
 				description='El pedido ha sido actualizado correctamente.'
 				buttons={[
-					{ text: 'OK', onPress: () => { setShowSuccessPopup(false); router.replace('/mis-pedidos'); } }
+					{
+						text: 'OK',
+						onPress: () =>
+						{
+							setShowSuccessPopup(false);
+							router.replace('/mis-pedidos');
+						}
+					}
 				]}
-				onClose={() => { setShowSuccessPopup(false); router.replace('/mis-pedidos'); }}
+				onClose={() =>
+				{
+					setShowSuccessPopup(false);
+					router.replace('/mis-pedidos');
+				}}
 			/>
 		</SafeAreaView>
 	);
