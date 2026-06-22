@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useOpinionesGig } from '../../hooks/gigs/useOpinionesGig';
 import { useCrearPedido } from '../../hooks/pedidos/useCrearPedido';
+import { useToggleFavorito } from '../../hooks/favoritos/useToggleFavorito';
 import { Gig } from '../../types';
 
 export function useExplorarGigDetalle()
@@ -24,6 +25,8 @@ export function useExplorarGigDetalle()
 		totalPages,
 		loadMore
 	} = useOpinionesGig(gig?.id || '');
+
+	const { isFavorite, toggleFavorito, isLoading: togglingFavorito } = useToggleFavorito(gig?.id || '');
 
 	const paqueteInicial = gig?.paquetes && gig.paquetes.length > 0 ? gig.paquetes[0] : null;
 
@@ -75,6 +78,9 @@ export function useExplorarGigDetalle()
 		errorMsg,
 		handleContratar,
 		confirmContratar,
-		handleCancel
+		handleCancel,
+		isFavorite,
+		toggleFavorito,
+		togglingFavorito
 	};
 }

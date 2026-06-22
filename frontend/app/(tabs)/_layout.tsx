@@ -62,6 +62,20 @@ export default function TabLayout()
 				}}
 			/>
 			<Tabs.Screen
+				name='favoritos'
+				options={{
+					title: 'Favoritos',
+					href: isAuthenticated ? ('/(tabs)/favoritos' as any) : null,
+					tabBarIcon: ({ color }) => (
+						<SymbolView
+							name={{ ios: 'heart.fill', android: 'favorite', web: 'favorite' } as any}
+							tintColor={color}
+							size={28}
+						/>
+					)
+				}}
+			/>
+			<Tabs.Screen
 				name='mis-pedidos'
 				options={{
 					title: 'Pedidos',
