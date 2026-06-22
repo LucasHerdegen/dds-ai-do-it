@@ -1,13 +1,5 @@
 import { apiClient } from '../api/apiClient';
-import { Categoria, Gig, Opinion } from '../types';
-
-export interface PaginatedResponse<T>
-{
-	data: T[];
-	total: number;
-	page: number;
-	totalPages: number;
-}
+import { Categoria, Gig, Opinion, PaginatedResponse } from '../types';
 
 export interface PaqueteCreateDTO
 {

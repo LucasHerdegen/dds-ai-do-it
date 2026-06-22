@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
-import { ActivityIndicator, FlatList, Image, Pressable, ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FiltersModal } from '../../src/components/ui/FiltersModal';
 import { Pagination } from '../../src/components/ui/Pagination';
 import { Typography } from '../../src/components/ui/Typography';
+import { GigCard } from '../../src/components/ui/GigCard';
 import { useExplorarGigs } from '../../src/hooks/gigs/useExplorarGigs';
-import { Gig } from '../../src/types';
 
 export default function ExplorarScreen()
 {
@@ -31,51 +31,6 @@ export default function ExplorarScreen()
 		handleVerGig,
 		handleApplyFilters
 	} = useExplorarGigs();
-
-	const renderItem = ({ item }: { item: Gig; }) => (
-		<Pressable
-			onPress={() => handleVerGig(item)}
-			className='flex-1 max-w-[50%] p-2'
-		>
-			<View className='bg-surface rounded-2xl border border-border overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg h-full'>
-				{item.multimedia && item.multimedia.length > 0
-					? <Image source={{ uri: item.multimedia[0] }} className='w-full h-32' resizeMode='cover' />
-					: (
-						<View className='w-full h-32 bg-background items-center justify-center'>
-							<Typography variant='body' className='text-text-muted text-xs'>Sin imagen</Typography>
-						</View>
-					)}
-				<View className='p-3 flex-1 flex-col justify-between'>
-					<View>
-						<View className='flex-row items-center mb-1'>
-							<View className='bg-primary/10 w-5 h-5 rounded-full items-center justify-center mr-1'>
-								<Typography variant='body' className='text-primary text-[10px] font-bold'>
-									{item.vendedor.nombre.charAt(0).toUpperCase()}
-								</Typography>
-							</View>
-							<Typography variant='body' className='text-text-muted text-xs' numberOfLines={1}>
-								{item.vendedor.nombre}
-							</Typography>
-						</View>
-						<Typography variant='h3' className='mb-1 text-sm leading-tight' numberOfLines={2}>
-							{item.nombre}
-						</Typography>
-					</View>
-					<View className='flex-row items-center justify-between mt-2 pt-2 border-t border-border/50'>
-						<View className='flex-row items-center'>
-							<Typography variant='body' className='text-yellow-500 text-xs font-bold mr-1'>★</Typography>
-							<Typography variant='body' className='text-text-muted text-xs'>
-								{item.puntajePromedio > 0 ? item.puntajePromedio.toFixed(1) : 'Nada por ahora'}
-							</Typography>
-						</View>
-						<Typography variant='h3' className='text-primary text-sm'>
-							Desde ${item.precioDesde}
-						</Typography>
-					</View>
-				</View>
-			</View>
-		</Pressable>
-	);
 
 	return (
 		<SafeAreaView className='flex-1 bg-background' edges={['top']}>
@@ -152,7 +107,7 @@ export default function ExplorarScreen()
 						<FlatList
 							data={gigs}
 							keyExtractor={item => item.id}
-							renderItem={renderItem}
+							renderItem={({ item }) => <GigCard item={item} onPress={() => handleVerGig(item)} />}
 							numColumns={2}
 							contentContainerStyle={{ padding: 8 }}
 							columnWrapperStyle={{ justifyContent: 'space-between' }}

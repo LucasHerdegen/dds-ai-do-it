@@ -1,9 +1,10 @@
 import { Stack } from 'expo-router';
-import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/ui/Button';
 import { Popup } from '../../src/components/ui/Popup';
 import { Typography } from '../../src/components/ui/Typography';
+import { Ionicons } from '@expo/vector-icons';
 import { useExplorarGigDetalle } from '../../src/hooks/gigs/useExplorarGigDetalle';
 
 export default function ExplorarGigScreen()
@@ -24,7 +25,10 @@ export default function ExplorarGigScreen()
 		errorMsg,
 		handleContratar,
 		confirmContratar,
-		handleCancel
+		handleCancel,
+		isFavorite,
+		toggleFavorito,
+		togglingFavorito
 	} = useExplorarGigDetalle();
 
 	if (!gig)
@@ -39,19 +43,34 @@ export default function ExplorarGigScreen()
 		<SafeAreaView className='flex-1 bg-background' edges={['bottom', 'left', 'right']}>
 			<Stack.Screen options={{ title: 'Detalles del Servicio' }} />
 			<ScrollView className='flex-1'>
-				{gig.multimedia && gig.multimedia.length > 0
-					? (
-						<Image
-							source={{ uri: gig.multimedia[0] }}
-							className='w-full h-64'
-							resizeMode='cover'
+				<View className="relative">
+					{gig.multimedia && gig.multimedia.length > 0
+						? (
+							<Image
+								source={{ uri: gig.multimedia[0] }}
+								className='w-full h-64'
+								resizeMode='cover'
+							/>
+						)
+						: (
+							<View className='w-full h-64 bg-surface items-center justify-center'>
+								<Typography variant='body' className='text-text-muted'>Sin imagen disponible</Typography>
+							</View>
+						)}
+						
+					{/* Corazón en la esquina superior derecha */}
+					<Pressable 
+						onPress={toggleFavorito}
+						disabled={togglingFavorito}
+						className='absolute top-4 right-4 bg-black/30 rounded-full p-2'
+					>
+						<Ionicons 
+							name={isFavorite ? "heart" : "heart-outline"} 
+							size={24} 
+							color={isFavorite ? "#EF4444" : "#FFFFFF"} 
 						/>
-					)
-					: (
-						<View className='w-full h-64 bg-surface items-center justify-center'>
-							<Typography variant='body' className='text-text-muted'>Sin imagen disponible</Typography>
-						</View>
-					)}
+					</Pressable>
+				</View>
 
 				<View className='p-6'>
 					<View className='flex-row items-center justify-between mb-4'>
