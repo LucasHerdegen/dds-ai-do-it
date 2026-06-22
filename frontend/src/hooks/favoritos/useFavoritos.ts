@@ -9,7 +9,7 @@ export const useFavoritos = () =>
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
 	const [page, setPage] = useState(1);
-	const [hasMore, setHasMore] = useState(true);
+	const [totalPages, setTotalPages] = useState(1);
 	const router = useRouter();
 
 	const fetchFavoritos = async (pageNumber: number = 1, shouldRefresh: boolean = false) =>
@@ -21,8 +21,8 @@ export const useFavoritos = () =>
 			const response = await UsuariosService.obtenerFavoritos(pageNumber, 10);
 			const data = response.data;
 
-			setFavoritos(prev => (pageNumber === 1 ? data : [...prev, ...data]));
-			setHasMore(data.length === 10);
+			setFavoritos(data);
+			setTotalPages(response.totalPages);
 			setPage(pageNumber);
 		} catch (error)
 		{
@@ -47,14 +47,6 @@ export const useFavoritos = () =>
 		fetchFavoritos(1, true);
 	};
 
-	const handleLoadMore = () =>
-	{
-		if (!loading && hasMore && !refreshing)
-		{
-			fetchFavoritos(page + 1);
-		}
-	};
-
 	const handleVerGig = (gig: Gig) => {
 		router.push(`/explorar-gig/${gig.id}`);
 	};
@@ -63,8 +55,10 @@ export const useFavoritos = () =>
 		favoritos,
 		loading,
 		refreshing,
+		page,
+		totalPages,
+		fetchFavoritos,
 		handleRefresh,
-		handleLoadMore,
 		handleVerGig
 	};
 };

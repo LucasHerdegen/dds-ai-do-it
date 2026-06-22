@@ -20,7 +20,7 @@ export const useFavoritosStore = create<FavoritosState>((set, get) => ({
 		if (get().initialized) return;
 		try
 		{
-			const response = await UsuariosService.obtenerFavoritos(1, 1000);
+			const response = await UsuariosService.obtenerFavoritos(1, 100);
 			const ids = response.data.map((g: Gig) => g.id);
 			set({ favoritosIds: ids, initialized: true });
 		} catch (e)
